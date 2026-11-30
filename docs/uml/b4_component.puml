@@ -1,0 +1,48 @@
+@startuml
+skinparam dpi 150
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam componentStyle uml2
+actor Student
+actor Teacher
+node "Student / Lab Computer (no internet)" {
+  package "KeyBridge Desktop App" {
+    [User Interface\n(screens, on-screen keyboard)] as UI
+    [Profile Service] as PS
+    [Typing Engine\n(key capture, WPM, accuracy)] as TE
+    [Test & Level Service] as LS
+    [Lesson Service] as LES
+    [Progress Service\n(history, weak keys)] as PR
+    [Teacher Service\n(summary, export, backup)] as TS
+    [<<security>>\nPin Service\n(salted hash, lockout)] as PIN
+    [Data Access Layer] as DAL
+    folder "Lesson Content\n(JSON files)" as LC
+  }
+  database "SQLite Local Database" as DB
+  folder "File System\n(CSV export, backup file)" as FS
+}
+cloud "Internet" as NET #EEEEEE
+
+Student --> UI : keyboard
+Teacher --> UI : keyboard + teacher PIN
+UI --> PS
+UI --> TE
+UI --> LS
+UI --> LES
+UI --> PR
+UI --> TS
+PS --> PIN
+TS --> PIN
+TE --> LS
+TE --> PR
+LES --> LC
+LS --> DAL
+LES --> DAL
+PR --> DAL
+PS --> DAL
+TS --> DAL
+DAL --> DB : transactions
+TS --> FS : export / backup
+UI -[hidden]-> NET
+note right of NET : No connection used.\nThe app makes no\nnetwork requests (NFR 3).
+@enduml

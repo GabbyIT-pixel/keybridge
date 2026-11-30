@@ -1,0 +1,50 @@
+@startuml
+skinparam dpi 150
+skinparam shadowing false
+skinparam defaultFontName Arial
+actor Student
+participant "UI\n(Typing Screen)" as UI
+participant "Profile\nService" as PS
+participant "<<security>>\nPinService" as Pin
+participant "Typing\nEngine" as TE
+participant "Test & Level\nService" as LS
+database "Local\nDatabase" as DB
+
+== Part 1: Open profile ==
+Student -> UI : select profile + enter PIN
+UI -> PS : openProfile(id, pin)
+PS -> DB : load pinHash, salt
+DB --> PS : pinHash, salt
+PS -> Pin : verifyPin(pin, hash, salt)
+Pin -> Pin : hash & compare
+alt PIN correct
+  Pin --> PS : true
+  PS --> UI : profile opened
+  UI --> Student : Home screen
+else PIN wrong
+  Pin --> PS : false (count attempt)
+  PS --> UI : error / lock 30 s after 5 tries
+  UI --> Student : "Wrong PIN"
+end
+
+== Part 2: Placement test (no lesson needed) ==
+Student -> UI : Start placement test
+UI -> LS : startTest(duration)
+LS -> DB : load test text bank
+DB --> LS : texts
+LS --> UI : random test text
+loop each key press until timer ends
+  Student -> UI : key press
+  UI -> TE : onKey(char, time)
+  TE --> UI : correct/incorrect, live WPM & accuracy
+end
+UI -> TE : finish()
+TE --> LS : correctChars, total, errors per key
+LS -> LS : calculate WPM, accuracy,\nassign level, pick lesson
+
+== Part 3: Save and show result ==
+LS -> DB : save TestResult + KeyStats (transaction)
+DB --> LS : saved
+LS --> UI : level + recommended lesson
+UI --> Student : Results screen (start lesson or choose any lesson)
+@enduml

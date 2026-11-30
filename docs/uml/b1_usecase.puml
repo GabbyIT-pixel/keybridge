@@ -1,0 +1,55 @@
+@startuml
+left to right direction
+skinparam dpi 150
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+actor Student
+actor "Teacher /\nLab Facilitator" as Teacher
+actor "<<system>>\nLocal Storage" as Storage
+rectangle "KeyBridge System (offline)" {
+  usecase "Create / Select Profile" as UC1
+  usecase "Manage Profile" as UC2
+  usecase "Take Placement Test\n(any time)" as UC3
+  usecase "View Level &\nRecommended Lesson" as UC4
+  usecase "Browse Lessons\n(all free & unlocked)" as UC5
+  usecase "Take Lesson" as UC6
+  usecase "Practise Weak Keys" as UC7
+  usecase "View Progress History" as UC8
+  usecase "Verify PIN\n(hashed check)" as UC9
+  usecase "Calculate WPM\n& Accuracy" as UC10
+  usecase "Save Result" as UC11
+  usecase "Show Finger Guide" as UC12
+  usecase "Open Teacher Mode" as UC13
+  usecase "View Class Summary" as UC14
+  usecase "Export Results (CSV)" as UC15
+  usecase "Reset Student PIN" as UC16
+  usecase "Backup / Restore Data" as UC17
+}
+Student --> UC1
+Student --> UC2
+Student --> UC3
+Student --> UC5
+Student --> UC6
+Student --> UC7
+Student --> UC8
+UC1 ..> UC9 : <<include>>
+UC13 ..> UC9 : <<include>>
+UC3 ..> UC10 : <<include>>
+UC6 ..> UC10 : <<include>>
+UC3 ..> UC11 : <<include>>
+UC6 ..> UC11 : <<include>>
+UC4 .> UC3 : <<extend>>
+UC12 .> UC6 : <<extend>>
+Teacher --> UC13
+Teacher --> UC14
+Teacher --> UC15
+Teacher --> UC16
+Teacher --> UC17
+UC14 ..> UC13 : <<include>>
+UC15 ..> UC13 : <<include>>
+UC16 ..> UC13 : <<include>>
+UC17 ..> UC13 : <<include>>
+UC11 --> Storage
+UC17 --> Storage
+@enduml

@@ -1,0 +1,98 @@
+@startuml
+skinparam dpi 150
+skinparam shadowing false
+skinparam defaultFontName Arial
+abstract class User {
+  - userId: String
+  - displayName: String
+  - pinHash: String
+  - pinSalt: String
+  - createdAt: DateTime
+  + unlock(pin): Boolean
+  + changePin(oldPin, newPin): void
+  # verifyRole(action): Boolean
+}
+class Student {
+  - currentLevel: Level
+  - settings: Settings
+  + takePlacementTest(): TestResult
+  + startLesson(lessonId): LessonAttempt
+  + viewProgress(): List<Result>
+  + getWeakKeys(n): List<KeyStat>
+}
+class Teacher {
+  - failedAttempts: int
+  + viewClassSummary(): List<Summary>
+  + exportResults(path): File
+  + resetStudentPin(studentId): void
+  + backup(path): File
+  + restore(file): void
+}
+class Lesson {
+  - lessonId: String
+  - unit: String
+  - title: String
+  - targetKeys: List<char>
+  - text: String
+  - order: int
+  + isUnlocked(): Boolean {always true}
+}
+class PlacementTest {
+  - durationSec: int
+  - textBank: List<String>
+  + pickText(): String
+  + assignLevel(wpm, accuracy): Level
+  + recommendLesson(level, weakKeys): Lesson
+}
+abstract class Result {
+  - resultId: String
+  - date: DateTime
+  - wpm: double
+  - accuracy: double
+  - errors: int
+  + calculateWpm(correctChars, minutes): double
+  + calculateAccuracy(correct, total): double
+}
+class TestResult {
+  - level: Level
+  - recommendedLessonId: String
+}
+class LessonAttempt {
+  - stars: int
+}
+class KeyStat {
+  - key: char
+  - presses: int
+  - misses: int
+  + missRate(): double
+}
+enum Level {
+  BEGINNER
+  DEVELOPING
+  INTERMEDIATE
+  ADVANCED
+}
+class "<<security>>\nPinService" as PinService {
+  + hashPin(pin, salt): String
+  + verifyPin(pin, hash, salt): Boolean
+  + lockAfterFailures(user): void
+}
+class "<<storage>>\nLocalDatabase" as LocalDatabase {
+  + save(record): void
+  + load(query): List
+  + transaction(fn): void
+}
+User <|-- Student
+User <|-- Teacher
+Result <|-- TestResult
+Result <|-- LessonAttempt
+Student "1" -- "0..*" Result : records >
+LessonAttempt "0..*" -- "1" Lesson : for >
+TestResult "0..*" -- "1" PlacementTest : from >
+Result "1" *-- "0..*" KeyStat : per-key stats
+TestResult --> Level
+PlacementTest ..> Lesson : recommends >
+Teacher "1" ..> "0..*" Student : reviews >
+User ..> PinService : <<use>> verifies via
+Result ..> LocalDatabase : saved in >
+@enduml
