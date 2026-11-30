@@ -135,7 +135,7 @@
       });
     });
     return Object.entries(agg)
-      .filter(([k, s]) => s.presses >= 5 && s.misses > 0 && k !== ' ')
+      .filter(([k, s]) => s.presses >= 5 && s.misses > 0 && !/[ \n\t\b]/.test(k))
       .map(([k, s]) => ({ key: k, rate: s.misses / s.presses, misses: s.misses }))
       .sort((a, b) => b.rate - a.rate)
       .slice(0, n || 5);

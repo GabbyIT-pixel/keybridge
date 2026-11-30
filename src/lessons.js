@@ -64,7 +64,7 @@
   }
 
   // Unit 1 - Home row
-  add('Home row', 'F and J', 'fj', drill('fj', 24, 1), 'fj');
+  add('Home row', 'F, J and Space', 'fj ', drill('fj', 24, 1), 'fj ');
   add('Home row', 'D and K', 'dkfj', drill('dkfj', 24, 2), 'dk');
   add('Home row', 'S and L', 'sldkfj', drill('sldkfj', 24, 3), 'sl');
   add('Home row', 'A and ;', 'a;sldkfj', drill('a;sldkfj', 24, 4), 'a;');
@@ -84,7 +84,13 @@
   add('Numbers', 'Numbers 1 to 5', '12345', drill('12345', 20, 15), '12345');
   add('Numbers', 'Numbers 6 to 0', '67890', drill('67890', 20, 16), '67890');
   add('Numbers', 'Numbers in context', '0123456789', 'In 2026 the lab had 20 computers and 45 students. Class 3 met at 8 and class 7 met at 10. Room 19 holds 36 chairs.');
-  add('Symbols', 'Common symbols', '!?-\'":()', 'Wait! Is it ready? Yes - it is. "Type well," she said. (Practice daily.) It\'s 9:30 now.', '!?\'":()');
+  // Unit 4b - Symbols: every symbol key on the keyboard
+  add('Symbols', 'Punctuation: \' " : ? /', '\'":?/', 'Is it ready? Yes: it is. "Type well," she said. It\'s 9/10 now. Who\'s next? Ama/Kofi: "Me!"', '\'":?/');
+  add('Symbols', 'Symbols ! @ # $ %', '!@#$%', 'Wow! Email: amina@school.rw. Room #12. Pens cost $3. Score: 95%. Great job! Call #4 at 50% off. $20 saved!', '!@#$%');
+  add('Symbols', 'Symbols ^ & * ( )', '^&*()', 'Salt & pepper. 2^3 = 8. Note* (read this). Tom & Jerry (cartoon). 5*4 = 20 (yes). Rock & roll ^_^', '^&*()');
+  add('Symbols', 'Dashes and brackets - = _ + [ ] { }', '-=_+[]{}', 'x = 5 + 3. well-known first_name [note] {group} 10-4 = 6 a+b [1] {2} score_total = 7 + 8 - 1', '-=_+[]{}');
+  add('Symbols', 'Rare keys ` ~ \\ | < >', '`~\\|<>', 'C:\\Users\\Amina 5 > 3 and 2 < 4 ~about 20~ yes|no `code` a|b|c ~home x < y > z', '`~\\|<>');
+  add('Symbols', 'Enter, Tab and Backspace', '\n\t\b', 'Name:\tAmina\nClass:\tS3\nTypw\be wekl\b\bll\nDone!', '\n\t\b');
   // Unit 5 - Capitals
   add('Capitals', 'Shift and capitals', 'shift', 'Amina Kigali Rwanda Monday Nairobi Lagos Accra Kampala Dakar Lusaka Harare Gaborone Maputo Tunis', 'AJ');
   // Unit 6 - Words, sentences, paragraphs

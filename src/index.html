@@ -4,14 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Offline only: block every network request (NFR 3). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'none'; font-src 'self'">
   <title>KeyBridge - Typing Tutor</title>
+  <link rel="artifact-thumbnail" href="thumb.png">
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div id="app"></div>
   <noscript>KeyBridge needs JavaScript to run.</noscript>
   <script src="lessons.js"></script>
+  <script src="guides.js"></script>
   <script src="store.js"></script>
   <script src="app.js"></script>
 </body>

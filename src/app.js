@@ -39,11 +39,18 @@
   const FINGER = {};
   ROWS.forEach(([keys, f]) => { const fs = f.split(' '); [...keys].forEach((k, i) => { FINGER[k] = fs[i]; }); });
   FINGER[' '] = 'th';
-  const SHIFTED = { '~': '`', '!': '1', '@': '2', '#': '3', '$': '4', '%': '5', '^': '6', '&': '7', '*': '8', '(': '9', ')': '0', '_': '-', '+': '=', '{': '[', '}': ']', ':': ';', '"': "'", '<': ',', '>': '.', '?': '/' };
+  FINGER.tab = 'lp'; FINGER.enter = 'rp'; FINGER.back = 'rp'; FINGER['\\'] = 'rp';
+  // Special keys typed in lessons: Enter, Tab and Backspace appear in text as these characters.
+  const SPECIAL = { '\n': 'enter', '\t': 'tab', '\b': 'back' };
+  const KEYNAME = { Enter: '\n', Tab: '\t', Backspace: '\b' };
+  const SHOW = { '\n': '\u21b5', '\t': '\u21e5', '\b': '\u232b' };
+  const spanFor = (c, i) => c === '\n' ? `<span data-i="${i}" class="spc">${SHOW[c]}</span>\n` : SHOW[c] ? `<span data-i="${i}" class="spc">${SHOW[c]}</span>` : `<span data-i="${i}">${c === ' ' ? ' ' : esc(c)}</span>`;
+  const SHIFTED = { '~': '`', '!': '1', '@': '2', '#': '3', '$': '4', '%': '5', '^': '6', '&': '7', '*': '8', '(': '9', ')': '0', '_': '-', '+': '=', '{': '[', '}': ']', ':': ';', '"': "'", '<': ',', '>': '.', '?': '/', '|': '\\' };
   const FINGER_NAME = { lp: 'left little', lr: 'left ring', lm: 'left middle', li: 'left index', ri: 'right index', rm: 'right middle', rr: 'right ring', rp: 'right little', th: 'thumb' };
 
   function baseKey(ch) {
     if (ch === ' ') return { key: ' ', shift: false };
+    if (SPECIAL[ch]) return { key: SPECIAL[ch], shift: false };
     if (SHIFTED[ch]) return { key: SHIFTED[ch], shift: true };
     const lower = ch.toLowerCase();
     return { key: lower, shift: ch !== lower };
@@ -53,7 +60,8 @@
   const HOME = { lp: 'a', lr: 's', lm: 'd', li: 'f', ri: 'j', rm: 'k', rr: 'l', rp: ';', th: ' ' };
   const ROW_OF = {};
   ROWS.forEach(([keys], r) => [...keys].forEach(k => { ROW_OF[k] = r; }));
-  const capName = k => (k === ' ' ? 'Space' : k === ';' ? ';' : k.toUpperCase());
+  const NAMES = { ' ': 'Space', '\n': 'Enter', '\t': 'Tab', '\b': 'Backspace', enter: 'Enter', tab: 'Tab', back: 'Backspace' };
+  const capName = k => NAMES[k] || (k === ';' ? ';' : k.toUpperCase());
   const fingerTitle = f => FINGER_NAME[f].replace(/^./, c => c.toUpperCase()) + (f === 'th' ? '' : ' finger');
 
   // Plain-language guidance for one character: which finger, and how to reach it.
@@ -64,6 +72,10 @@
     const left = f[0] === 'l';
     let how;
     if (key === ' ') how = 'Tap the space bar with either thumb. Keep your other fingers resting on the home row.';
+    else if (key === 'tab') how = 'Reach left and up from A with your left little finger, press Tab, then return to A. Tab jumps forward, for example to the next column.';
+    else if (key === 'enter') how = 'Stretch your right little finger to the right from ; and press Enter, then return to ;. Enter starts a new line.';
+    else if (key === 'back') how = 'Stretch your right little finger up and to the right from ; to Backspace, press it, then return to ;. Backspace deletes the character before it - use it to fix a mistake.';
+    else if (key === '\\') how = 'Stretch your right little finger up and far to the right from ;, past ], press \\, then return to ;.';
     else if (key === home) how = `This is a home key. Your ${FINGER_NAME[f]} finger already rests on ${capName(home)} - just press down and lift.`;
     else {
       // Physical position on a staggered keyboard: row offset + column.
@@ -76,6 +88,7 @@
       const dir = vert && horiz ? `${vert} and ${horiz}` : (vert || ('one key ' + horiz));
       how = `Reach ${dir} from ${capName(home)} with your ${FINGER_NAME[f]} finger, press ${capName(key)}, then return to ${capName(home)}.`;
     }
+    if (key === '\\' && shift) how = how.replace('press \\,', 'press \\ (it types |),');
     if (SHIFTED[ch]) how = how.replace(`press ${capName(key)},`, `press the ${capName(key)} key (it types ${ch}),`);
     if (shift) how = `Hold ${left ? 'Right' : 'Left'} Shift with your ${left ? 'right' : 'left'} little finger. ${how} Then let go of Shift.`;
     return { ch, key, shift, finger: f, home, left, how, shiftFinger: shift ? (left ? 'rp' : 'lp') : null };
@@ -108,8 +121,8 @@
 
   function keyboardHtml() {
     const rows = ROWS.map(([keys], r) => {
-      const pre = ['', '<span class="k wide" data-k="tab">Tab</span>', '<span class="k wider" data-k="caps">Caps</span>', '<span class="k widest" data-k="shiftL">Shift</span>'][r];
-      const post = ['<span class="k wide">Back</span>', '<span class="k">\\</span>', '<span class="k wider">Enter</span>', '<span class="k widest" data-k="shiftR">Shift</span>'][r];
+      const pre = ['', '<span class="k wide f-lp" data-k="tab">Tab</span>', '<span class="k wider" data-k="caps">Caps</span>', '<span class="k widest" data-k="shiftL">Shift</span>'][r];
+      const post = ['<span class="k wide f-rp" data-k="back">Back</span>', '<span class="k f-rp" data-k="\\">\\</span>', '<span class="k wider f-rp" data-k="enter">Enter</span>', '<span class="k widest" data-k="shiftR">Shift</span>'][r];
       return '<div class="kr">' + pre + [...keys].map(k => `<span class="k f-${FINGER[k]}" data-k="${esc(k)}">${esc(k === ';' ? ';' : k.toUpperCase())}</span>`).join('') + post + '</div>';
     }).join('');
     return `<div class="kb" aria-hidden="true">${rows}<div class="kr"><span class="k space f-th" data-k=" ">Space</span></div></div>`;
@@ -134,6 +147,45 @@
     }
   }
 
+  // ---------------- Video guides (offline, src/videos/) ----------------
+  const G = window.KB_GUIDES;
+  const guideBtn = (id, label) => `<button class="guide" data-guide="${id}"><span class="play" aria-hidden="true"></span>${esc(label || 'Watch guide')}</button>`;
+
+  function openGuide(id) {
+    const f = G.byId(id);
+    const lesson = !f && LESSONS.find(l => G.lessonId(l.id) === id);
+    const title = f ? f.title : lesson ? lesson.id + ' - ' + lesson.title : 'Guide';
+    const d = document.createElement('div');
+    d.className = 'modal video-modal';
+    d.setAttribute('role', 'dialog');
+    d.setAttribute('aria-label', 'Video guide: ' + title);
+    d.innerHTML = `<div class="card vcard"><div class="vhead"><h2>${esc(title)}</h2><button class="ghost" id="vClose">Close</button></div>
+      <video controls autoplay playsinline preload="auto" src="videos/${esc(id)}.mp4"></video>
+      <p class="err" id="vErr" hidden>This video is not on this computer. Ask your teacher to reinstall KeyBridge.</p>
+      ${f ? `<p class="muted">${esc(f.desc)}</p>` : ''}</div>`;
+    document.body.appendChild(d);
+    const v = d.querySelector('video');
+    v.addEventListener('error', () => { d.querySelector('#vErr').hidden = false; v.hidden = true; });
+    const close = () => { v.pause(); d.remove(); document.removeEventListener('keydown', onEsc, true); };
+    const onEsc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    document.addEventListener('keydown', onEsc, true);
+    d.addEventListener('click', e => { if (e.target === d) close(); });
+    d.querySelector('#vClose').onclick = close;
+    d.querySelector('#vClose').focus();
+  }
+
+  function viewGuides() {
+    const units = [];
+    LESSONS.forEach(l => { let u = units.find(x => x.name === l.unit); if (!u) units.push(u = { name: l.unit, items: [] }); u.items.push(l); });
+    render(`<main class="wrap">${header('Video guides', current ? 'home' : 'profiles')}
+      <p class="muted">Short videos that show you how to use KeyBridge, from the first screen to the last. They play without internet.</p>
+      <h2>Using the app, start to finish</h2>
+      <ol class="vlist">${G.features.map((g, i) => `<li><button class="vitem" data-guide="${g.id}"><span class="vnum">${i + 1}</span><span><b>${esc(g.title)}</b><small>${esc(g.desc)}</small></span><span class="play" aria-hidden="true"></span></button></li>`).join('')}</ol>
+      <h2>One video for every lesson</h2>
+      ${units.map(u => `<section class="unit"><h3>${esc(u.name)}</h3><div class="grid">${u.items.map(l => `<button class="vitem" data-guide="${G.lessonId(l.id)}"><span class="vnum">${l.id}</span><span><b>${esc(l.title)}</b></span><span class="play" aria-hidden="true"></span></button>`).join('')}</div></section>`).join('')}
+    </main>`);
+  }
+
   // ---------------- State ----------------
   let current = null; // open profile
   let session = null; // active typing session
@@ -150,10 +202,10 @@
     if (first) first.focus();
   }
 
-  function header(title, back) {
+  function header(title, back, guide) {
     return `<header class="bar">
       ${back ? `<button class="ghost" data-go="${back}">&larr; Back</button>` : '<span></span>'}
-      <h1>${esc(title)}</h1>
+      <h1>${esc(title)}${guide ? ' ' + guideBtn(guide) : ''}</h1>
       ${current ? `<span class="who">${esc(current.name)} <button class="ghost small" data-go="logout">Switch</button></span>` : '<span></span>'}
     </header>`;
   }
@@ -163,8 +215,9 @@
     current = null;
     const list = S.db.profiles.map(p => `<li><button class="profile" data-open="${p.id}"><span class="avatar">${esc(p.name.slice(0, 1).toUpperCase())}</span><span>${esc(p.name)}</span>${p.pinHash ? '<span class="pin" title="PIN protected">PIN</span>' : ''}</button></li>`).join('');
     render(`<main class="wrap narrow">
-      <div class="brand"><span class="logo">KB</span><div><h1>KeyBridge</h1><p>Free typing lessons that work without internet.</p></div></div>
+      <div class="brand"><img class="logo-img" src="logo.png" alt="KeyBridge logo" width="72" height="72"><div><h1>KeyBridge</h1><p>Free typing lessons that work without internet.</p></div></div>
       ${msg ? `<p class="note">${esc(msg)}</p>` : ''}
+      <p class="row">${guideBtn('guide-01-getting-started', 'New here? Watch how to start')} <button class="ghost" data-go="guides">All video guides</button></p>
       <h2>Who is typing?</h2>
       ${list ? `<ul class="profiles">${list}</ul>` : '<p class="muted">No profiles yet. Create the first one below.</p>'}
       <form id="newProfile" class="card">
@@ -173,7 +226,7 @@
         <label>4-digit PIN (optional)<input name="pin" inputmode="numeric" pattern="\\d{4}" maxlength="4" autocomplete="off" placeholder="Leave empty for no PIN"></label>
         <button type="submit" class="primary">Create profile</button>
       </form>
-      <p class="foot"><button class="ghost" data-go="teacher">Teacher mode</button> <button class="ghost" data-go="help">Help</button></p>
+      <p class="foot"><button class="ghost" data-go="teacher">Teacher mode</button> <button class="ghost" data-go="guides">Video guides</button> <button class="ghost" data-go="help">Help</button></p>
     </main>`);
     $('#newProfile').addEventListener('submit', async e => {
       e.preventDefault();
@@ -221,14 +274,14 @@
     const last = tests[tests.length - 1];
     const rec = last && last.recommended && LESSONS.find(l => l.id === last.recommended);
     const done = new Set(res.filter(r => r.kind === 'lesson').map(r => r.lessonId));
-    render(`<main class="wrap">${header('KeyBridge', null)}
-      ${isNew ? '<p class="note">Profile created. Take the placement test to see your level, or start any lesson - everything is free and open.</p>' : ''}
+    render(`<main class="wrap">${header('KeyBridge', null, 'guide-02-home')}
+      ${isNew ? `<p class="note">Profile created. Take the placement test to see your level, or start any lesson - everything is free and open. ${guideBtn('guide-02-home', 'Watch the home screen guide')}</p>` : ''}
       <section class="hero">
         <div class="card big">
           <h2>Placement test</h2>
           <p>Type for ${S.db.settings.testSeconds / 60} minute${S.db.settings.testSeconds > 60 ? 's' : ''} to see your speed, accuracy and level. You can take it any time - no lessons needed first.</p>
           ${last ? `<p class="stat"><b>${last.level}</b> &middot; ${Math.round(last.wpm)} WPM &middot; ${Math.round(last.accuracy)}% accuracy <span class="muted">(${fmtDate(last.date)})</span></p>` : ''}
-          <button class="primary" data-go="test" autofocus>${last ? 'Retake the test' : 'Take the test'}</button>
+          <div class="row"><button class="primary" data-go="test" autofocus>${last ? 'Retake the test' : 'Take the test'}</button>${guideBtn('guide-03-placement-test', 'How the test works')}</div>
         </div>
         <div class="card big">
           <h2>Lessons</h2>
@@ -242,6 +295,7 @@
         <button data-go="weak">Practise weak keys</button>
         <button data-go="profile">My profile</button>
         <button data-go="settings">Settings</button>
+        <button data-go="guides">Video guides</button>
         <button data-go="help">Help</button>
       </nav>
     </main>`);
@@ -253,8 +307,8 @@
     S.resultsFor(current.id).filter(r => r.kind === 'lesson').forEach(r => { best[r.lessonId] = Math.max(best[r.lessonId] || 0, r.stars); });
     const units = [];
     LESSONS.forEach(l => { let u = units.find(x => x.name === l.unit); if (!u) units.push(u = { name: l.unit, items: [] }); u.items.push(l); });
-    render(`<main class="wrap">${header('Lessons', 'home')}
-      <p class="muted">Every lesson is free and open. Start anywhere.</p>
+    render(`<main class="wrap">${header('Lessons', 'home', 'guide-04-lessons')}
+      <p class="muted">Every lesson is free and open. Start anywhere. Each lesson has its own short video on its first page.</p>
       ${units.map(u => `<section class="unit"><h2>${esc(u.name)}</h2><div class="grid">${u.items.map(l => `
         <button class="lesson" data-lesson="${l.id}"><span class="lid">${l.id}</span><span class="lt">${esc(l.title)}</span><span class="stars" aria-label="${best[l.id] || 0} stars">${'&#9733;'.repeat(best[l.id] || 0)}${'&#9734;'.repeat(3 - (best[l.id] || 0))}</span></button>`).join('')}</div></section>`).join('')}
     </main>`);
@@ -275,7 +329,7 @@
       <p class="muted center">Start typing to begin. Press Esc to stop.</p>
     </main>`);
     const target = $('#target');
-    target.innerHTML = [...opts.text].map((c, i) => `<span data-i="${i}">${c === ' ' ? ' ' : esc(c)}</span>`).join('');
+    target.innerHTML = [...opts.text].map(spanFor).join('');
     target.focus();
     session = {
       opts, pos: 0, correct: 0, presses: 0, errors: 0, started: 0, keyStats: {}, timer: null, erredHere: false
@@ -321,9 +375,15 @@
     if (!session) return;
     if (e.key === 'Escape') { e.preventDefault(); const k = session.opts.kind; stopSession(); return k === 'test' ? viewHome() : viewLessons(); }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key.length !== 1) { if (e.key === 'Backspace' || e.key === 'Tab') e.preventDefault(); return; }
-    e.preventDefault();
     const t = session.opts.text;
+    let typed = e.key;
+    if (e.key.length !== 1) {
+      // Enter, Tab and Backspace count only where the text asks for them; otherwise they are ignored.
+      if (e.key === 'Backspace' || e.key === 'Tab' || e.key === 'Enter') e.preventDefault();
+      if (!KEYNAME[e.key] || t[session.pos] !== KEYNAME[e.key]) return;
+      typed = KEYNAME[e.key];
+    }
+    e.preventDefault();
     if (session.pos >= t.length) return;
     if (!session.started) {
       session.started = Date.now();
@@ -336,7 +396,7 @@
     const ks = session.keyStats[want] || (session.keyStats[want] = { presses: 0, misses: 0 });
     session.presses++;
     const span = $('#target').children[session.pos];
-    if (e.key === want) {
+    if (typed === want) {
       ks.presses++;
       span.classList.add(session.erredHere ? 'fixed' : 'ok');
       session.correct++;
@@ -349,7 +409,7 @@
       session.erredHere = true;
       span.classList.add('bad');
       if (S.db.settings.sound) beep();
-      const kb = document.querySelector(`.kb .k[data-k="${CSS.escape(baseKey(e.key).key)}"]`);
+      const kb = document.querySelector(`.kb .k[data-k="${CSS.escape(baseKey(typed).key)}"]`);
       if (kb) { kb.classList.add('wrong'); setTimeout(() => kb.classList.remove('wrong'), 250); }
     }
     updateMeters();
@@ -358,7 +418,7 @@
         // Test text ran out before time: append more text from the bank.
         const more = ' ' + window.KB_TEST_BANK[Math.floor(Math.random() * window.KB_TEST_BANK.length)];
         session.opts.text += more;
-        $('#target').insertAdjacentHTML('beforeend', [...more].map((c, i) => `<span data-i="${t.length + i}">${c === ' ' ? ' ' : esc(c)}</span>`).join(''));
+        $('#target').insertAdjacentHTML('beforeend', [...more].map((c, i) => spanFor(c, t.length + i)).join(''));
         markPos();
       } else finish();
     }
@@ -418,13 +478,17 @@
       const info = keyInfo(k);
       const h = info.home;
       let text;
-      if (k === h) text = Array(6).fill(k + k + k).join(' ') + ' ' + Array(6).fill(k).join(' ');
+      if (k === ' ') text = 'f j f j ff jj fj jf f j fff jjj f j';
+      else if (k === '\n') text = 'f\nj\nff\njj\nfj\njf\n';
+      else if (k === '\t') text = 'a\tf\tj\ta\tf\tj\t';
+      else if (k === '\b') text = 'fx\bjx\bdx\bkx\bsx\blx\b';
+      else if (k === h) text = Array(6).fill(k + k + k).join(' ') + ' ' + Array(6).fill(k).join(' ');
       else text = Array(5).fill(h + k + h).join(' ') + ' ' + Array(4).fill(k + k + k).join(' ') + ' ' + Array(3).fill(h + k).join(' ');
       steps.push({ title: 'Learn ' + capName(k), text, key: k });
     });
-    if (l.newKeys.length > 1 && DRILL_UNITS.indexOf(l.unit) >= 0) {
-      const homes = [...l.newKeys].map(k => keyInfo(k).home).join('');
-      steps.push({ title: 'Mix', text: window.KB_DRILL(l.newKeys + homes, 12) });
+    if (l.newKeys.trim().length > 1 && DRILL_UNITS.indexOf(l.unit) >= 0) {
+      const homes = [...l.newKeys.trim()].map(k => keyInfo(k).home).join('');
+      steps.push({ title: 'Mix', text: window.KB_DRILL(l.newKeys.trim() + homes, 12) });
     }
     steps.push({ title: 'Practice', text: l.text });
     return steps;
@@ -438,13 +502,14 @@
     const homeTip = l.order === 1 ? `<div class="card tip"><h2>Before you start: the home row</h2>
         <p>Put your <b>left</b> fingers on <span class="cap sm">A</span> <span class="cap sm">S</span> <span class="cap sm">D</span> <span class="cap sm">F</span> and your <b>right</b> fingers on <span class="cap sm">J</span> <span class="cap sm">K</span> <span class="cap sm">L</span> <span class="cap sm">;</span>. Rest your thumbs on the space bar.</p>
         <p>Feel the small bumps on <b>F</b> and <b>J</b>: they let you find the home row without looking. After every key, your finger goes back home. Keep your eyes on the screen.</p></div>` : '';
-    const shiftTip = l.unit === 'Capitals' ? `<div class="card tip"><h2>How Shift works</h2><p>To type a capital, hold <b>Shift</b> with the little finger of the <b>other</b> hand, press the letter, then let go. Letters on your left hand use <b>Right Shift</b>; letters on your right hand use <b>Left Shift</b>.</p></div>` : '';
+    const shiftTip = l.unit === 'Capitals' ? `<div class="card tip"><h2>How Shift works</h2><p>To type a capital, hold <b>Shift</b> with the little finger of the <b>other</b> hand, press the letter, then let go. Letters on your left hand use <b>Right Shift</b>; letters on your right hand use <b>Left Shift</b>.</p><p><b>Caps Lock</b> (left little finger, next to A) makes every letter a capital until you press it again. If all your letters come out as capitals, press Caps Lock once to turn it off.</p></div>` : '';
     render(`<main class="wrap">${header(l.id + ' - ' + l.title, 'lessons')}
       <p class="muted center">${esc(l.unit)}</p>
+      <div class="row center-row">${guideBtn(G.lessonId(l.id), 'Watch this lesson\'s video')} ${guideBtn('guide-05-how-a-lesson-works', 'How lessons work')}</div>
       ${homeTip}${shiftTip}
       ${keys.length ? `<h2>New keys in this lesson</h2>
         <div class="newkeys">${infos.map(i => `<div class="nk f-${i.finger}">
-          <span class="cap lg">${esc(i.ch.toUpperCase())}</span>
+          <span class="cap lg${capName(i.ch).length > 1 ? ' word' : ''}">${esc(capName(i.ch))}</span>
           <div><b>${esc(fingerTitle(i.finger))}</b>${i.shift ? ' <span class="muted">+ Shift</span>' : ''}<p>${esc(i.how)}</p></div></div>`).join('')}</div>`
         : `<p class="note">Review lesson - no new keys. Keep your fingers on the home row and use the right finger for every key. Watch the hands below the keyboard if you are not sure.</p>`}
       <div class="intro-visual">${keyboardHtml()}${handsSvg('big')}</div>
@@ -530,7 +595,7 @@
     const tests = res.filter(r => r.kind === 'test');
     const first = tests[0];
     const best = tests.reduce((m, r) => (!m || r.wpm > m.wpm ? r : m), null);
-    render(`<main class="wrap">${header('My progress', 'home')}
+    render(`<main class="wrap">${header('My progress', 'home', 'guide-06-progress')}
       ${res.length ? `
       <div class="nums wide">
         <div><b>${first ? Math.round(first.wpm) : '-'}</b><span>first test WPM</span></div>
@@ -567,10 +632,10 @@
   function viewWeak() {
     const weak = S.weakKeys(current.id, 5);
     if (!weak.length) {
-      return render(`<main class="wrap narrow">${header('Weak keys', 'home')}<p class="note">No weak keys yet. Take the test or a few lessons first, then come back.</p><button class="primary" data-go="test">Take the test</button></main>`);
+      return render(`<main class="wrap narrow">${header('Weak keys', 'home', 'guide-07-weak-keys')}<p class="note">No weak keys yet. Take the test or a few lessons first, then come back.</p><button class="primary" data-go="test">Take the test</button></main>`);
     }
     const keys = weak.map(w => w.key).join('');
-    render(`<main class="wrap narrow">${header('Weak keys', 'home')}
+    render(`<main class="wrap narrow">${header('Weak keys', 'home', 'guide-07-weak-keys')}
       <div class="card"><p>Your most-missed keys:</p>
       <p class="keys">${weak.map(w => `<span class="cap">${esc(w.key)}</span><small>${Math.round(w.rate * 100)}% missed</small>`).join('')}</p>
       <button class="primary" id="drill" autofocus>Practise these keys</button></div></main>`);
@@ -582,7 +647,7 @@
 
   // Profile management (FR 1.3)
   function viewProfile() {
-    render(`<main class="wrap narrow">${header('My profile', 'home')}
+    render(`<main class="wrap narrow">${header('My profile', 'home', 'guide-08-profile')}
       <form id="rename" class="card"><label>Name<input name="name" value="${esc(current.name)}" maxlength="30" required></label><button class="primary">Save name</button></form>
       <form id="pin" class="card"><label>New 4-digit PIN (leave empty to remove)<input name="pin" inputmode="numeric" pattern="\\d{4}" maxlength="4" autocomplete="off"></label><button class="primary">Save PIN</button></form>
       <div class="card danger"><p>Delete this profile and all its results.</p><button id="del" class="warn">Delete profile</button></div>
@@ -606,7 +671,7 @@
   // Settings (FR 6.2)
   function viewSettings() {
     const st = S.db.settings;
-    render(`<main class="wrap narrow">${header('Settings', 'home')}
+    render(`<main class="wrap narrow">${header('Settings', 'home', 'guide-09-settings')}
       <form id="set" class="card">
         <label>Text size<select name="textSize">${['small', 'medium', 'large'].map(v => `<option ${st.textSize === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
         <label>Placement test length<select name="testSeconds">${[60, 120, 180].map(v => `<option value="${v}" ${st.testSeconds === v ? 'selected' : ''}>${v / 60} minute${v > 60 ? 's' : ''}</option>`).join('')}</select></label>
@@ -624,7 +689,7 @@
   // ---------------- Teacher mode (FR 5.x, 6.1) ----------------
   function viewTeacherGate() {
     if (!S.hasTeacher()) {
-      return render(`<main class="wrap narrow">${header('Set up teacher mode', 'profiles')}
+      return render(`<main class="wrap narrow">${header('Set up teacher mode', 'profiles', 'guide-10-teacher-mode')}
         <form id="tset" class="card"><p>Choose a teacher PIN (4 to 8 digits). Keep it private: it opens all students' results.</p>
         <label>Teacher PIN<input name="a" type="password" inputmode="numeric" pattern="\\d{4,8}" required autofocus></label>
         <label>Repeat PIN<input name="b" type="password" inputmode="numeric" pattern="\\d{4,8}" required></label>
@@ -662,7 +727,7 @@
 
   function viewTeacher(msg) {
     const rows = summaryRows();
-    render(`<main class="wrap">${header('Teacher mode', 'profiles')}
+    render(`<main class="wrap">${header('Teacher mode', 'profiles', 'guide-10-teacher-mode')}
       ${msg ? `<p class="note">${esc(msg)}</p>` : ''}
       <div class="card"><h2>Class summary (${rows.length} students)</h2>
       ${rows.length ? `<table><thead><tr><th>Student</th><th>First level</th><th>Latest level</th><th class="r">Best WPM</th><th class="r">Avg accuracy</th><th class="r">Lessons</th><th></th></tr></thead><tbody>
@@ -672,6 +737,7 @@
         <button class="primary" id="csv">Export results (CSV)</button>
         <button id="bak">Save backup file</button>
         <label class="filebtn">Restore from backup<input type="file" id="res" accept=".json,application/json"></label>
+        ${guideBtn('guide-11-backup', 'Backup guide')}
       </div></main>`);
     $('#csv').onclick = () => {
       const head = ['Student', 'First level', 'Latest level', 'Best WPM', 'Average accuracy %', 'Lessons completed'];
@@ -700,6 +766,7 @@
 
   function viewHelp() {
     render(`<main class="wrap narrow">${header('Help', current ? 'home' : 'profiles')}
+      <p>${guideBtn('guide-01-getting-started', 'Watch the getting started video')} <button data-go="guides">All video guides</button></p>
       <div class="card prose">
         <h2>Getting ready</h2><p>Sit up straight with your feet flat. Rest your left fingers on A S D F and your right fingers on J K L ;. Feel the small bumps on F and J. Keep your eyes on the screen, not the keys. Take a short break every 15 minutes.</p>
         <h2>Speed (WPM)</h2><p>Words per minute = correct characters divided by 5, divided by minutes.</p>
@@ -713,10 +780,12 @@
   const ROUTES = {
     profiles: () => viewProfiles(), logout: () => viewProfiles(), home: () => viewHome(), lessons: () => viewLessons(),
     progress: () => viewProgress(), weak: () => viewWeak(), profile: () => viewProfile(), settings: () => viewSettings(),
-    teacher: () => viewTeacherGate(), help: () => viewHelp(),
+    teacher: () => viewTeacherGate(), help: () => viewHelp(), guides: () => viewGuides(),
     test: () => startTyping({ kind: 'test', title: 'Placement test', seconds: S.db.settings.testSeconds, text: window.KB_TEST_BANK[Math.floor(Math.random() * window.KB_TEST_BANK.length)] })
   };
   app.addEventListener('click', e => {
+    const gd = e.target.closest('[data-guide]');
+    if (gd) return openGuide(gd.dataset.guide);
     const go = e.target.closest('[data-go]');
     if (go) { const r = ROUTES[go.dataset.go]; if (r) r(); return; }
     const open = e.target.closest('[data-open]');

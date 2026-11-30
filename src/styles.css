@@ -180,3 +180,23 @@ th { font-size: .85em; color: var(--muted); }
 .hint .cap.sm { margin-right: 4px; }
 @media (max-width: 760px) { .hands { max-width: 360px; } }
 .howto { max-width: 640px; margin: -4px auto 12px; text-align: center; background: #e7f0f6; border-radius: 8px; padding: 8px 14px; }
+
+/* ---- Video guides ---- */
+.guide { display: inline-flex; align-items: center; gap: 8px; font-size: .9em; padding: 6px 12px; min-height: 36px; border-color: var(--brand); color: var(--brand); background: #fff; font-weight: 600; vertical-align: middle; }
+.play { display: inline-block; width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent currentColor; }
+.bar h1 .guide { margin-left: 8px; font-size: .55em; }
+.video-modal { z-index: 10; }
+.vcard { width: min(920px, 100%); max-width: none !important; }
+.vhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.vhead h2 { margin: 0; }
+.vcard video { display: block; width: 100%; border-radius: 8px; background: #000; margin: 10px 0; }
+.vlist { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.vitem { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-align: left; padding: 12px 14px; }
+.vitem small { display: block; color: var(--muted); }
+.vitem .play { color: var(--brand); }
+.vnum { display: grid; place-items: center; min-width: 34px; height: 34px; border-radius: 8px; background: var(--brand); color: #fff; font-weight: 700; font-size: .85em; padding: 0 6px; }
+.cap.lg.word { font-size: 1em; padding: 0 10px; }
+.target span.spc { color: var(--muted); font-size: .8em; padding: 0 2px; }
+.target span.spc.ok { color: var(--ok); }
+.target span.spc.cur { color: #000; }
+.logo-img { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 6px 18px rgba(15, 61, 94, .25); }
