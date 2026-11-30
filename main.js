@@ -11,6 +11,7 @@ function createWindow() {
     title: 'KeyBridge',
     backgroundColor: '#f6f4ef',
     autoHideMenuBar: true,
+    icon: path.join(__dirname, 'assets', 'icon.png'),
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,

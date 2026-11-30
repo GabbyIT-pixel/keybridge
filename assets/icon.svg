@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a78ad"/>
+      <stop offset="1" stop-color="#0f3d5e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.3" r="0.65">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e9eef3"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#glow)"/>
+  <!-- bridge arch: four colours for the fingers -->
+  <g fill="none" stroke-width="40" stroke-linecap="butt">
+    <path d="M128 300 A128 128 0 0 1 164.5 210.5" stroke="#ff6b5b"/>
+    <path d="M164.5 210.5 A128 128 0 0 1 256 172" stroke="#ffb627"/>
+    <path d="M256 172 A128 128 0 0 1 347.5 210.5" stroke="#3ccf7a"/>
+    <path d="M347.5 210.5 A128 128 0 0 1 384 300" stroke="#3db5f2"/>
+  </g>
+  <!-- keycaps F and J -->
+  <g>
+    <rect x="70" y="282" width="128" height="132" rx="26" fill="#0a2a42" opacity=".35" transform="translate(0 10)"/>
+    <rect x="70" y="282" width="128" height="124" rx="26" fill="#c9d4de"/>
+    <rect x="70" y="276" width="128" height="116" rx="26" fill="url(#cap)"/>
+    <text x="134" y="352" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="70" fill="#123a5a">F</text>
+    <rect x="114" y="366" width="40" height="8" rx="4" fill="#2a78ad"/>
+  </g>
+  <g>
+    <rect x="314" y="282" width="128" height="132" rx="26" fill="#0a2a42" opacity=".35" transform="translate(0 10)"/>
+    <rect x="314" y="282" width="128" height="124" rx="26" fill="#c9d4de"/>
+    <rect x="314" y="276" width="128" height="116" rx="26" fill="url(#cap)"/>
+    <text x="378" y="352" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="70" fill="#123a5a">J</text>
+    <rect x="358" y="366" width="40" height="8" rx="4" fill="#2a78ad"/>
+  </g>
+</svg>
