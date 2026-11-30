@@ -1,0 +1,34 @@
+{
+  "name": "keybridge",
+  "version": "0.1.0",
+  "description": "KeyBridge - a free, offline typing tutor for students. All lessons free, placement test available any time.",
+  "main": "main.js",
+  "author": "Gabriel Mugisha",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "org.keybridge.typing",
+    "productName": "KeyBridge",
+    "files": [
+      "main.js",
+      "src/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "target": "AppImage"
+    },
+    "mac": {
+      "target": "dmg"
+    }
+  }
+}
