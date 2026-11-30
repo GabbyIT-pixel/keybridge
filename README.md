@@ -1,3 +1,5 @@
+![KeyBridge - free typing lessons that work without internet](docs/cover.png)
+
 # KeyBridge
 
 A free, offline typing tutor for students.
@@ -5,7 +7,7 @@ A free, offline typing tutor for students.
 KeyBridge teaches touch typing on school and home computers that have no reliable internet. It follows three rules:
 
 - **It works offline.** After a one-time install it never needs the internet, and it makes no network requests.
-- **Every lesson is free.** All 26 lessons are unlocked from the start. There are no ads, payments or premium plans.
+- **Every lesson is free.** All 31 lessons are unlocked from the start. There are no ads, payments or premium plans.
 - **The level test is open at any time.** A student can take the placement test before any lesson to see their level and get a recommended starting point.
 
 ![Lesson intro](docs/screenshots/lesson-intro.png)
@@ -18,7 +20,8 @@ KeyBridge teaches touch typing on school and home computers that have no reliabl
 | --- | --- | --- |
 | Profiles | Several students share one computer, each with a local profile and an optional 4-digit PIN | FR 1.1-1.3 |
 | Placement test | 1, 2 or 3-minute timed test, available any time; gives WPM, accuracy, level and a recommended lesson | FR 2.1-2.4 |
-| Lessons | 26 lessons: home row, top row, bottom row, numbers, symbols, capitals, words, sentences, paragraphs | FR 3.1-3.2 |
+| Lessons | 31 lessons that teach every key on the keyboard: home row, top row, bottom row, numbers, all symbols, Space, Enter, Tab, Backspace, Shift and capitals, then words, sentences and paragraphs | FR 3.1-3.2 |
+| Video guides | A short captioned video for every lesson (31) and every feature (11), from getting started to backup; they play offline | User documentation (2.6) |
 | Lesson intro | Each lesson opens with its new keys: a big keycap, which finger presses it, and how to reach it from the home row, plus drawn hands with that finger lit up | FR 3.4 |
 | Lesson steps | Learn each new key, then Mix, then Practice, with a short result after every step | FR 3.2, 3.5 |
 | Typing screen | Live WPM, accuracy and errors; colour-coded keyboard and drawn hands showing the next key and the finger to use | FR 3.3-3.5 |
@@ -60,6 +63,18 @@ npm run dist
 
 The installer is written to `dist/`. It is `.exe` on Windows, `.AppImage` on Linux and `.dmg` on macOS.
 
+## Re-recording the video guides
+
+The guides are real screen recordings of the app, made by scripts in `tools/video/`. After changing lessons or screens, run:
+
+```bash
+npm i -D playwright && npx playwright install chromium
+node tools/video/features.mjs     # 11 feature guides
+node tools/video/lessons.mjs      # one video per lesson (or list ids: L01 L02)
+```
+
+This needs `ffmpeg`. Videos are written to `src/videos/`.
+
 ## Project structure
 
 ```
@@ -70,8 +85,13 @@ keybridge/
 │   ├── index.html     App page (strict offline Content Security Policy)
 │   ├── styles.css     System fonts only; nothing is downloaded
 │   ├── lessons.js     Lesson content and test texts, kept as data (NFR 9)
+│   ├── guides.js      List of video guides
+│   ├── videos/        42 guide videos (MP4, H.264), played offline
+│   ├── logo.png, favicon.png
 │   ├── store.js       Local data layer: profiles, results, salted PIN hashing, backup
 │   └── app.js         Screens, typing engine, levels, teacher mode
+├── tools/video/       Scripts that record the video guides
+├── assets/            App icon: icon.svg (source), icon.png, icon.ico, sizes for installers
 └── docs/
     ├── uml/           Use case, class, sequence and component diagrams (PlantUML + PNG)
     └── screenshots/
