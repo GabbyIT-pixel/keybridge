@@ -1,12 +1,48 @@
-// Records the KeyBridge video guides. Needs ffmpeg and Playwright (npm i -D playwright).
+// Records the KeyBridge video guides with spoken narration. Needs ffmpeg, Playwright and kokoro-onnx (see README).
 // Shared recorder: films a page with Chrome's screencast (JPEG q92) and encodes H.264 at 30 fps.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import readline from 'node:readline';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '..', '..');
+
+// ---- Narration: every caption and title is spoken (Kokoro TTS, see tts/server.py) ----
+let tts, ttsLines, ttsQueue = [];
+function ttsStart() {
+  if (tts) return;
+  tts = spawn('python3', [path.join(HERE, 'tts_server.py')], { stdio: ['pipe', 'pipe', 'inherit'] });
+  ttsLines = readline.createInterface({ input: tts.stdout });
+  ttsLines.on('line', l => { const cb = ttsQueue.shift(); cb(JSON.parse(l)); });
+}
+export function ttsStop() { if (tts) { tts.stdin.end(); tts = null; } }
+function speechFile(text) { ttsStart(); return new Promise(res => { ttsQueue.push(res); tts.stdin.write(JSON.stringify(text) + '\n'); }); }
+
+// Read key names aloud instead of symbols.
+const SYM = { '`': 'backtick', '~': 'tilde', '!': 'exclamation mark', '@': 'at sign', '#': 'hash', '$': 'dollar sign', '%': 'percent', '^': 'caret', '&': 'ampersand', '*': 'asterisk', '(': 'open bracket', ')': 'close bracket', '-': 'dash', '_': 'underscore', '=': 'equals', '+': 'plus', '[': 'open square bracket', ']': 'close square bracket', '{': 'open curly brace', '}': 'close curly brace', '\\': 'backslash', '|': 'vertical bar', ';': 'semicolon', ':': 'colon', "'": 'apostrophe', '"': 'quote', ',': 'comma', '.': 'full stop', '<': 'less than', '>': 'greater than', '/': 'slash', '?': 'question mark' };
+export function spoken(t) {
+  let s = ' ' + t + ' ';
+  s = s.replace(/\bL0?(\d+)\b/g, 'Lesson $1');
+  s = s.replace(/\bWPM\b/g, 'words per minute').replace(/\bCSV\b/g, 'C S V').replace(/\bPIN\b/g, 'pin').replace(/\bA S D F\b/g, 'A, S, D, F').replace(/\bJ K L ;/g, 'J, K, L, semicolon');
+  // a symbol standing alone (between spaces, or before closing punctuation) is a key name
+  // a key symbol is one symbol after a space or "(", followed only by sentence punctuation
+  s = s.replace(/(^|[\s(])([`~!@#$%^&*()\-_=+\[\]{}\\|;:'",.<>\/?])([),.;:]*)(?=\s|$)/g, (m, a, c, tail) => a + SYM[c] + tail.replace(/\)/g, ''));
+  return s.replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim();
+}
+let filmT0 = null, speakingUntil = 0, voiceEvents = [];
+async function speak(text) {
+  if (filmT0 === null || !text) return 0;
+  const [file, dur] = await speechFile(spoken(text));
+  if (DRY) return 0;
+  const now = Date.now();
+  if (speakingUntil > now) await sleep(speakingUntil - now); // never overlap two sentences
+  voiceEvents.push({ file, at: Date.now() / 1000 });
+  speakingUntil = Date.now() + dur * 1000 + 250;
+  return dur * 1000;
+}
 
 export const W = 1100, H = 860;
 export const APP = pathToFileURL(path.join(ROOT, 'src', 'index.html')).href;
@@ -21,7 +57,8 @@ export async function launch() {
   return { browser, ctx, page };
 }
 
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+export const DRY = !!process.env.DRY;
+const sleep = ms => new Promise(r => setTimeout(r, DRY ? 0 : ms));
 export { sleep };
 
 // Overlay: caption bar, title card, cursor. Styles set through the CSSOM (allowed by the page's CSP).
@@ -46,17 +83,21 @@ export async function overlay(page) {
 
 export async function caption(page, text, hold = 2600, pos) {
   await overlay(page);
+
   await page.evaluate(([t, pos]) => {
     const c = document.getElementById('kbCap'); c.textContent = t; c.style.opacity = t ? '1' : '0';
     if (pos === 'top') { c.style.top = '18px'; c.style.bottom = 'auto'; } else if (pos === 'bottom') { c.style.bottom = '22px'; c.style.top = 'auto'; }
   }, [text, pos || '']);
-  if (hold) await sleep(hold);
+  const ms = await speak(text);
+  if (hold) await sleep(Math.max(hold, ms + 450));
 }
 
 export async function title(page, small, big, hold = 2200) {
   await overlay(page);
   await page.evaluate(([a, b]) => { document.getElementById('kbT1').textContent = a; document.getElementById('kbT2').textContent = b; document.getElementById('kbTitle').style.opacity = '1'; }, [small, big]);
-  await sleep(hold);
+  const line = small.replace(/^KeyBridge (lesson guide - .*|video guide \d+)$/, m => m.startsWith('KeyBridge lesson') ? 'KeyBridge lesson guide.' : m.replace('KeyBridge video guide', 'KeyBridge guide') + '.');
+  const ms = await speak(line + ' ' + big + '.');
+  await sleep(Math.max(hold, ms + 400));
   await page.evaluate(() => { document.getElementById('kbTitle').style.opacity = '0'; });
   await sleep(450);
 }
@@ -111,6 +152,7 @@ export async function typeTarget(page, maxChars, delay = 150, mistakesAt = []) {
 
 // Record everything `fn` does, then encode to OUT/name.mp4.
 export async function film(page, name, fn) {
+  if (DRY) { filmT0 = 0; await fn(); filmT0 = null; console.log('speech ready: ' + name); return; }
   const dir = fs.mkdtempSync('/tmp/kbrec-' + name + '-');
   const cdp = await page.context().newCDPSession(page);
   const frames = [];
@@ -127,7 +169,10 @@ export async function film(page, name, fn) {
   await page.evaluate(() => { document.body.style.outline = '0px solid transparent'; });
   await sleep(300);
   const tStart = Date.now() / 1000;
+  filmT0 = tStart; voiceEvents = []; speakingUntil = 0;
   await fn();
+  if (speakingUntil > Date.now()) await sleep(speakingUntil - Date.now());
+  filmT0 = null;
   await sleep(600);
   const tEnd = frames.length ? frames[frames.length - 1].t + 0.8 : tStart + 1;
   await cdp.send('Page.stopScreencast');
@@ -145,6 +190,18 @@ export async function film(page, name, fn) {
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(dir, 'list.txt'),
     '-vf', `fps=30,scale=${W}:${H}:force_original_aspect_ratio=decrease,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2:color=0xf6f4ef,format=yuv420p`,
     '-c:v', 'libx264', '-crf', '27', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', tmp]);
+  // Lay the narration on the video's timeline and add it as an AAC track (video copied, not re-encoded).
+  const vStart = frames[0].t, vDur = tEnd - vStart;
+  const ev = voiceEvents.filter(e => e.at - vStart < vDur);
+  if (ev.length) {
+    const args = ['-y', '-loglevel', 'error', '-i', tmp];
+    ev.forEach(e => args.push('-i', e.file));
+    const parts = ev.map((e, i) => `[${i + 1}:a]aresample=48000,adelay=${Math.max(0, Math.round((e.at - vStart) * 1000))}:all=1[a${i}]`);
+    const fc = parts.join(';') + ';' + ev.map((e, i) => `[a${i}]`).join('') + `amix=inputs=${ev.length}:normalize=0:dropout_transition=0,apad[aout]`;
+    const tmp2 = path.join(OUT, name + '.tmpa.mp4');
+    execFileSync('ffmpeg', [...args, '-filter_complex', fc, '-map', '0:v', '-map', '[aout]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '96k', '-t', vDur.toFixed(3), '-movflags', '+faststart', tmp2]);
+    fs.renameSync(tmp2, tmp);
+  }
   fs.renameSync(tmp, path.join(OUT, name + '.mp4'));
   fs.rmSync(dir, { recursive: true, force: true });
   const secs = frames.length ? (tEnd - frames[0].t).toFixed(1) : 0;

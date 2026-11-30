@@ -21,7 +21,7 @@ KeyBridge teaches touch typing on school and home computers that have no reliabl
 | Profiles | Several students share one computer, each with a local profile and an optional 4-digit PIN | FR 1.1-1.3 |
 | Placement test | 1, 2 or 3-minute timed test, available any time; gives WPM, accuracy, level and a recommended lesson | FR 2.1-2.4 |
 | Lessons | 31 lessons that teach every key on the keyboard: home row, top row, bottom row, numbers, all symbols, Space, Enter, Tab, Backspace, Shift and capitals, then words, sentences and paragraphs | FR 3.1-3.2 |
-| Video guides | A short captioned video for every lesson (31) and every feature (11), from getting started to backup; they play offline | User documentation (2.6) |
+| Video guides | A short narrated video, with captions, for every lesson (31) and every feature (11), from getting started to backup; they play offline | User documentation (2.6) |
 | Lesson intro | Each lesson opens with its new keys: a big keycap, which finger presses it, and how to reach it from the home row, plus drawn hands with that finger lit up | FR 3.4 |
 | Lesson steps | Learn each new key, then Mix, then Practice, with a short result after every step | FR 3.2, 3.5 |
 | Typing screen | Live WPM, accuracy and errors; colour-coded keyboard and drawn hands showing the next key and the finger to use | FR 3.3-3.5 |
@@ -65,15 +65,17 @@ The installer is written to `dist/`. It is `.exe` on Windows, `.AppImage` on Lin
 
 ## Re-recording the video guides
 
-The guides are real screen recordings of the app, made by scripts in `tools/video/`. After changing lessons or screens, run:
+The guides are real screen recordings of the app with a spoken voice. The scripts in `tools/video/` make them. The voice is [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), a free text-to-speech model that runs offline. After changing lessons or screens, run:
 
 ```bash
 npm i -D playwright && npx playwright install chromium
-node tools/video/features.mjs     # 11 feature guides
-node tools/video/lessons.mjs      # one video per lesson (or list ids: L01 L02)
+pip install kokoro-onnx soundfile
+# put kokoro-v1.0.onnx and voices-v1.0.bin (from the kokoro-onnx releases) in tools/video/models/
+DRY=1 node tools/video/features.mjs && DRY=1 node tools/video/lessons.mjs   # 1) generate the voice
+node tools/video/features.mjs && node tools/video/lessons.mjs               # 2) record with the voice
 ```
 
-This needs `ffmpeg`. Videos are written to `src/videos/`.
+This needs `ffmpeg`. The first pass makes all the speech, so the second pass can record with tight timing. Videos are written to `src/videos/`.
 
 ## Project structure
 

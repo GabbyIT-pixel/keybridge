@@ -1,5 +1,5 @@
 // Films one guide video per lesson. Usage: node lessons.mjs L01 L02 ...
-import { APP, launch, film, caption, title, point, click, hideCursor, typeTarget, freshProfile, sleep } from './lib.mjs';
+import { APP, ttsStop, launch, film, caption, title, point, click, hideCursor, typeTarget, freshProfile, sleep } from './lib.mjs';
 
 let ids = process.argv.slice(2);
 const { browser, page } = await launch();
@@ -53,3 +53,4 @@ for (const id of ids) {
   await sleep(200);
 }
 await browser.close();
+ttsStop();

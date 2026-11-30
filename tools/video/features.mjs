@@ -1,5 +1,5 @@
 // Films the feature guides, start to finish. Usage: node features.mjs [ids...]
-import { launch, film, caption, title, point, click, hideCursor, typeSlow, typeTarget, sleep, APP } from './lib.mjs';
+import { ttsStop, launch, film, caption, title, point, click, hideCursor, typeSlow, typeTarget, sleep, APP } from './lib.mjs';
 
 const only = process.argv.slice(2);
 const want = id => !only.length || only.includes(id);
@@ -250,3 +250,4 @@ await film(page, 'guide-11-backup', async () => {
 });
 
 await browser.close();
+ttsStop();
