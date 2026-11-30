@@ -8,6 +8,8 @@ KeyBridge teaches touch typing on school and home computers that have no reliabl
 - **Every lesson is free.** All 26 lessons are unlocked from the start. There are no ads, payments or premium plans.
 - **The level test is open at any time.** A student can take the placement test before any lesson to see their level and get a recommended starting point.
 
+![Lesson intro](docs/screenshots/lesson-intro.png)
+
 ![Typing screen](docs/screenshots/typing.png)
 
 ## Features
@@ -17,7 +19,9 @@ KeyBridge teaches touch typing on school and home computers that have no reliabl
 | Profiles | Several students share one computer, each with a local profile and an optional 4-digit PIN | FR 1.1-1.3 |
 | Placement test | 1, 2 or 3-minute timed test, available any time; gives WPM, accuracy, level and a recommended lesson | FR 2.1-2.4 |
 | Lessons | 26 lessons: home row, top row, bottom row, numbers, symbols, capitals, words, sentences, paragraphs | FR 3.1-3.2 |
-| Typing screen | Live WPM, accuracy and errors; colour-coded on-screen keyboard showing the next key and the finger to use | FR 3.3-3.5 |
+| Lesson intro | Each lesson opens with its new keys: a big keycap, which finger presses it, and how to reach it from the home row, plus drawn hands with that finger lit up | FR 3.4 |
+| Lesson steps | Learn each new key, then Mix, then Practice, with a short result after every step | FR 3.2, 3.5 |
+| Typing screen | Live WPM, accuracy and errors; colour-coded keyboard and drawn hands showing the next key and the finger to use | FR 3.3-3.5 |
 | Progress | History table, speed and accuracy chart, first and best test scores | FR 4.1-4.2 |
 | Weak keys | Finds the five most-missed keys and builds a drill for them | FR 4.3 |
 | Teacher mode | PIN-protected class summary, CSV export, PIN reset | FR 5.1-5.4 |

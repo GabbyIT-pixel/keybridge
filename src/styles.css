@@ -139,3 +139,44 @@ th { font-size: .85em; color: var(--muted); }
   .bar .who { grid-column: 1 / -1; justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) { .k { transition: none; } }
+
+/* ---- Hands with the active finger highlighted ---- */
+.hands { display: block; width: 100%; max-width: 520px; margin: 4px auto 8px; }
+.hands.big { max-width: 600px; }
+.hands .palm { fill: #f1e2d3; stroke: #c9b29a; stroke-width: 1.5; }
+.hands .fg rect { stroke: #c9b29a; stroke-width: 1.5; }
+.hands .fg[data-f="lp"] rect { fill: var(--lp); } .hands .fg[data-f="lr"] rect { fill: var(--lr); }
+.hands .fg[data-f="lm"] rect { fill: var(--lm); } .hands .fg[data-f="li"] rect { fill: var(--li); }
+.hands .fg[data-f="ri"] rect { fill: var(--ri); } .hands .fg[data-f="rm"] rect { fill: var(--rm); }
+.hands .fg[data-f="rr"] rect { fill: var(--rr); } .hands .fg[data-f="rp"] rect { fill: var(--rp); }
+.hands .fg[data-f="th"] rect { fill: var(--th); }
+.hands .fg text { font: 700 15px system-ui, sans-serif; fill: var(--ink); }
+.hands .fg.on rect { fill: var(--brand); stroke: #0e3a57; stroke-width: 3; }
+.hands .fg.on text { fill: #fff; }
+.hands .hl { font: 13px system-ui, sans-serif; fill: var(--muted); }
+
+/* ---- Lesson intro ---- */
+.newkeys { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.nk { display: flex; gap: 16px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-left: 8px solid var(--line); border-radius: 12px; padding: 16px; }
+.nk p { margin: 4px 0 0; }
+.nk.f-lp { border-left-color: var(--lp); } .nk.f-lr { border-left-color: var(--lr); } .nk.f-lm { border-left-color: var(--lm); } .nk.f-li { border-left-color: var(--li); }
+.nk.f-ri { border-left-color: var(--ri); } .nk.f-rm { border-left-color: var(--rm); } .nk.f-rr { border-left-color: var(--rr); } .nk.f-rp { border-left-color: var(--rp); }
+.cap.lg { min-width: 64px; height: 64px; font-size: 1.8em; flex: none; background: #fff; }
+.cap.sm { min-width: 28px; height: 28px; font-size: .85em; vertical-align: middle; background: #fff; }
+.tip { border-left: 6px solid var(--brand); }
+.intro-visual { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 12px 6px; margin-bottom: 18px; }
+.k.new { outline: 3px solid var(--brand); font-weight: 800; transform: translateY(-2px); }
+.center-row { justify-content: center; margin-top: 8px; }
+.level.sm { font-size: 1.5em; }
+
+/* ---- Step dots ---- */
+.dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; list-style: none; padding: 0; margin: 0 0 14px; counter-reset: st; }
+.dots li { counter-increment: st; display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .9em; }
+.dots li::before { content: counter(st); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); font-weight: 700; font-size: .85em; }
+.dots li.now { color: var(--ink); font-weight: 700; }
+.dots li.now::before { border-color: var(--brand); color: var(--brand); }
+.dots li.done::before { content: "\2713"; background: var(--ok); border-color: var(--ok); color: #fff; }
+.dots.big li { font-size: 1em; }
+.hint .cap.sm { margin-right: 4px; }
+@media (max-width: 760px) { .hands { max-width: 360px; } }
+.howto { max-width: 640px; margin: -4px auto 12px; text-align: center; background: #e7f0f6; border-radius: 8px; padding: 8px 14px; }

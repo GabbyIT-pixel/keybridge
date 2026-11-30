@@ -57,35 +57,36 @@
 
   const lessons = [];
   let n = 0;
-  function add(unit, title, keys, text) {
+  // newKeys: the keys this lesson introduces (shown on the lesson intro page).
+  function add(unit, title, keys, text, newKeys) {
     n++;
-    lessons.push({ id: 'L' + String(n).padStart(2, '0'), unit, title, keys, text, order: n });
+    lessons.push({ id: 'L' + String(n).padStart(2, '0'), unit, title, keys, text, order: n, newKeys: newKeys || '' });
   }
 
   // Unit 1 - Home row
-  add('Home row', 'F and J', 'fj', drill('fj', 24, 1));
-  add('Home row', 'D and K', 'dkfj', drill('dkfj', 24, 2));
-  add('Home row', 'S and L', 'sldkfj', drill('sldkfj', 24, 3));
-  add('Home row', 'A and ;', 'a;sldkfj', drill('a;sldkfj', 24, 4));
-  add('Home row', 'G and H', 'ghasdfjkl', drill('ghasdfjkl', 24, 5));
+  add('Home row', 'F and J', 'fj', drill('fj', 24, 1), 'fj');
+  add('Home row', 'D and K', 'dkfj', drill('dkfj', 24, 2), 'dk');
+  add('Home row', 'S and L', 'sldkfj', drill('sldkfj', 24, 3), 'sl');
+  add('Home row', 'A and ;', 'a;sldkfj', drill('a;sldkfj', 24, 4), 'a;');
+  add('Home row', 'G and H', 'ghasdfjkl', drill('ghasdfjkl', 24, 5), 'gh');
   add('Home row', 'Home row words', 'asdfghjkl', wordDrill(WORDS.home, 24, 6));
   // Unit 2 - Top row
-  add('Top row', 'E and I', 'eiasdfjkl', drill('eiasdfjkl', 24, 7));
-  add('Top row', 'R and U', 'rueiasdfjkl', drill('rueiasdfjkl', 24, 8));
-  add('Top row', 'T and Y', 'tyrueiasdfghjkl', drill('tyrueiasdfghjkl', 24, 9));
-  add('Top row', 'W, O, Q and P', 'qwopertyuiasdfghjkl', drill('qwopertyuiasdfghjkl', 24, 10));
+  add('Top row', 'E and I', 'eiasdfjkl', drill('eiasdfjkl', 24, 7), 'ei');
+  add('Top row', 'R and U', 'rueiasdfjkl', drill('rueiasdfjkl', 24, 8), 'ru');
+  add('Top row', 'T and Y', 'tyrueiasdfghjkl', drill('tyrueiasdfghjkl', 24, 9), 'ty');
+  add('Top row', 'W, O, Q and P', 'qwopertyuiasdfghjkl', drill('qwopertyuiasdfghjkl', 24, 10), 'woqp');
   add('Top row', 'Top row words', 'qwertyuiop', wordDrill(WORDS.top, 24, 11));
   // Unit 3 - Bottom row
-  add('Bottom row', 'V, B, N and M', 'vbnmasdfghjkl', drill('vbnmasdfghjkl', 24, 12));
-  add('Bottom row', 'C, X, Z and punctuation', 'zxc,./asdfjkl', drill('zxc,.asdfjkl', 24, 13));
+  add('Bottom row', 'V, B, N and M', 'vbnmasdfghjkl', drill('vbnmasdfghjkl', 24, 12), 'vbnm');
+  add('Bottom row', 'C, X, Z and punctuation', 'zxc,.asdfjkl', drill('zxc,.asdfjkl', 24, 13), 'cxz,.');
   add('Bottom row', 'Bottom row words', 'zxcvbnm', wordDrill(WORDS.bottom, 24, 14));
   // Unit 4 - Numbers and symbols
-  add('Numbers', 'Numbers 1 to 5', '12345', drill('12345', 20, 15));
-  add('Numbers', 'Numbers 6 to 0', '67890', drill('67890', 20, 16));
+  add('Numbers', 'Numbers 1 to 5', '12345', drill('12345', 20, 15), '12345');
+  add('Numbers', 'Numbers 6 to 0', '67890', drill('67890', 20, 16), '67890');
   add('Numbers', 'Numbers in context', '0123456789', 'In 2026 the lab had 20 computers and 45 students. Class 3 met at 8 and class 7 met at 10. Room 19 holds 36 chairs.');
-  add('Symbols', 'Common symbols', '!?-\'":()', 'Wait! Is it ready? Yes - it is. "Type well," she said. (Practice daily.) It\'s 9:30 now.');
+  add('Symbols', 'Common symbols', '!?-\'":()', 'Wait! Is it ready? Yes - it is. "Type well," she said. (Practice daily.) It\'s 9:30 now.', '!?\'":()');
   // Unit 5 - Capitals
-  add('Capitals', 'Shift and capitals', 'shift', 'Amina Kigali Rwanda Monday Nairobi Lagos Accra Kampala Dakar Lusaka Harare Gaborone Maputo Tunis');
+  add('Capitals', 'Shift and capitals', 'shift', 'Amina Kigali Rwanda Monday Nairobi Lagos Accra Kampala Dakar Lusaka Harare Gaborone Maputo Tunis', 'AJ');
   // Unit 6 - Words, sentences, paragraphs
   add('Words', 'Common words 1', 'all', wordDrill(WORDS.common, 30, 20));
   add('Words', 'Common words 2', 'all', wordDrill(WORDS.common, 30, 21));

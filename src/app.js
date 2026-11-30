@@ -49,6 +49,63 @@
     return { key: lower, shift: ch !== lower };
   }
 
+  // Home key of each finger: where it rests and returns to after every reach.
+  const HOME = { lp: 'a', lr: 's', lm: 'd', li: 'f', ri: 'j', rm: 'k', rr: 'l', rp: ';', th: ' ' };
+  const ROW_OF = {};
+  ROWS.forEach(([keys], r) => [...keys].forEach(k => { ROW_OF[k] = r; }));
+  const capName = k => (k === ' ' ? 'Space' : k === ';' ? ';' : k.toUpperCase());
+  const fingerTitle = f => FINGER_NAME[f].replace(/^./, c => c.toUpperCase()) + (f === 'th' ? '' : ' finger');
+
+  // Plain-language guidance for one character: which finger, and how to reach it.
+  function keyInfo(ch) {
+    const { key, shift } = baseKey(ch);
+    const f = FINGER[key] || 'th';
+    const home = HOME[f];
+    const left = f[0] === 'l';
+    let how;
+    if (key === ' ') how = 'Tap the space bar with either thumb. Keep your other fingers resting on the home row.';
+    else if (key === home) how = `This is a home key. Your ${FINGER_NAME[f]} finger already rests on ${capName(home)} - just press down and lift.`;
+    else {
+      // Physical position on a staggered keyboard: row offset + column.
+      const OFF = [0, 1.5, 1.75, 2.25];
+      const pos = k => ({ x: OFF[ROW_OF[k]] + ROWS[ROW_OF[k]][0].indexOf(k), y: ROW_OF[k] });
+      const a = pos(home), b = pos(key);
+      const dy = b.y - a.y, dx = b.x - a.x;
+      const vert = dy === -2 ? 'two rows up' : dy === -1 ? 'up' : dy === 1 ? 'down' : '';
+      const horiz = Math.abs(dx) < 0.6 ? '' : (Math.abs(dx) < 1.25 ? 'slightly ' : '') + (dx > 0 ? 'to the right' : 'to the left');
+      const dir = vert && horiz ? `${vert} and ${horiz}` : (vert || ('one key ' + horiz));
+      how = `Reach ${dir} from ${capName(home)} with your ${FINGER_NAME[f]} finger, press ${capName(key)}, then return to ${capName(home)}.`;
+    }
+    if (SHIFTED[ch]) how = how.replace(`press ${capName(key)},`, `press the ${capName(key)} key (it types ${ch}),`);
+    if (shift) how = `Hold ${left ? 'Right' : 'Left'} Shift with your ${left ? 'right' : 'left'} little finger. ${how} Then let go of Shift.`;
+    return { ch, key, shift, finger: f, home, left, how, shiftFinger: shift ? (left ? 'rp' : 'lp') : null };
+  }
+
+  // Two hands drawn in SVG. Each finger is a <g data-f="..."> so it can light up.
+  function handsSvg(extraClass) {
+    const fingers = [
+      ['lp', 22, 58], ['lr', 70, 84], ['lm', 118, 96], ['li', 166, 84]
+    ];
+    const W = 600, palmTop = 112;
+    const finger = (f, x, h, label) => `<g data-f="${f}" class="fg"><rect x="${x}" y="${palmTop - h + 6}" width="40" height="${h + 14}" rx="20"/><text x="${x + 20}" y="${palmTop - h + 32}" text-anchor="middle">${label}</text></g>`;
+    let s = `<svg class="hands ${extraClass || ''}" viewBox="0 0 ${W} 232" role="img" aria-label="Hands with the finger to use highlighted">`;
+    // left hand
+    s += `<rect class="palm" x="16" y="${palmTop}" width="200" height="92" rx="34"/>`;
+    fingers.forEach(([f, x, h]) => { s += finger(f, x, h, capName(HOME[f])); });
+    s += `<g data-f="th" class="fg"><rect x="196" y="150" width="78" height="38" rx="19" transform="rotate(-24 196 169)"/></g>`;
+    // right hand (mirror positions)
+    s += `<rect class="palm" x="${W - 216}" y="${palmTop}" width="200" height="92" rx="34"/>`;
+    const right = { li: 'ri', lm: 'rm', lr: 'rr', lp: 'rp' };
+    fingers.forEach(([f, x, h]) => { const rf = right[f]; s += finger(rf, W - x - 40, h, capName(HOME[rf])); });
+    s += `<g data-f="th" class="fg"><rect x="${W - 274}" y="150" width="78" height="38" rx="19" transform="rotate(24 ${W - 196} 169)"/></g>`;
+    s += `<text class="hl" x="116" y="226" text-anchor="middle">Left hand</text><text class="hl" x="${W - 116}" y="226" text-anchor="middle">Right hand</text></svg>`;
+    return s;
+  }
+
+  function lightFingers(root, fingers) {
+    root.querySelectorAll('.hands .fg').forEach(g => g.classList.toggle('on', fingers.indexOf(g.dataset.f) >= 0));
+  }
+
   function keyboardHtml() {
     const rows = ROWS.map(([keys], r) => {
       const pre = ['', '<span class="k wide" data-k="tab">Tab</span>', '<span class="k wider" data-k="caps">Caps</span>', '<span class="k widest" data-k="shiftL">Shift</span>'][r];
@@ -61,20 +118,20 @@
   function highlightKey(ch) {
     document.querySelectorAll('.kb .k.next').forEach(el => el.classList.remove('next'));
     const hint = $('#fingerHint');
-    if (ch == null) { if (hint) hint.textContent = ''; return; }
-    const { key, shift } = baseKey(ch);
-    const el = document.querySelector(`.kb .k[data-k="${CSS.escape(key)}"]`);
+    if (ch == null) { if (hint) hint.innerHTML = ''; lightFingers(document, []); return; }
+    const info = keyInfo(ch);
+    const el = document.querySelector(`.kb .k[data-k="${CSS.escape(info.key)}"]`);
     if (el) el.classList.add('next');
-    let text = '';
-    const f = FINGER[key];
-    if (f) text = 'Use your ' + FINGER_NAME[f] + ' finger';
-    if (shift) {
-      const left = f && f[0] === 'l';
-      const sh = document.querySelector(`.kb .k[data-k="${left ? 'shiftR' : 'shiftL'}"]`);
+    if (info.shift) {
+      const sh = document.querySelector(`.kb .k[data-k="${info.left ? 'shiftR' : 'shiftL'}"]`);
       if (sh) sh.classList.add('next');
-      text += ' + ' + (left ? 'right' : 'left') + ' Shift';
     }
-    if (hint) hint.textContent = ch === ' ' ? 'Space - use your thumb' : text;
+    lightFingers(document, info.shiftFinger ? [info.finger, info.shiftFinger] : [info.finger]);
+    if (hint) {
+      hint.innerHTML = `<span class="cap sm">${esc(capName(info.key === ' ' ? ' ' : ch))}</span> ${esc(fingerTitle(info.finger))}` +
+        (info.shift ? ` + ${info.left ? 'right' : 'left'} little finger on Shift` : '') +
+        (info.key !== info.home && info.key !== ' ' ? ` <span class="muted">- reach from ${esc(capName(info.home))}</span>` : '');
+    }
   }
 
   // ---------------- State ----------------
@@ -205,12 +262,16 @@
 
   // ---------------- Typing engine (FR 2.2, 3.3) ----------------
   function startTyping(opts) {
-    // opts: { kind: 'test'|'lesson'|'drill', title, text, seconds?, lessonId? }
+    // opts: { kind: 'test'|'lesson'|'drill', title, text, seconds?, lessonId?, stepLabel?, steps?, stepIndex?, onDone? }
+    const dots = opts.steps ? `<ol class="dots" aria-label="Lesson steps">${opts.steps.map((st, i) => `<li class="${i < opts.stepIndex ? 'done' : i === opts.stepIndex ? 'now' : ''}">${esc(st.title)}</li>`).join('')}</ol>` : '';
     render(`<main class="wrap">${header(opts.title, opts.kind === 'test' ? 'home' : 'lessons')}
+      ${dots}
       <div class="meters"><span>Speed <b id="mWpm">0</b> WPM</span><span>Accuracy <b id="mAcc">100</b>%</span><span>Errors <b id="mErr">0</b></span>${opts.seconds ? '<span>Time <b id="mTime"></b></span>' : '<span>Progress <b id="mProg">0</b>%</span>'}</div>
       <div id="target" class="target" tabindex="0" aria-label="Text to type. Start typing."></div>
       <p id="fingerHint" class="hint"></p>
+      ${opts.steps && /^Learn /.test(opts.steps[opts.stepIndex].title) ? `<p class="howto">${esc(keyInfo(opts.steps[opts.stepIndex].key).how)}</p>` : ''}
       ${keyboardHtml()}
+      ${handsSvg()}
       <p class="muted center">Start typing to begin. Press Esc to stop.</p>
     </main>`);
     const target = $('#target');
@@ -242,13 +303,14 @@
   function stats() {
     const mins = session.started ? (Date.now() - session.started) / 60000 : 0;
     const wpm = mins > 0 ? (session.correct / 5) / mins : 0; // NFR 7
+    const shown = mins * 60 < 2 ? 0 : wpm; // no wild numbers in the first 2 seconds
     const acc = session.presses ? (session.presses - session.errors) / session.presses * 100 : 100;
-    return { wpm, acc, mins };
+    return { wpm, acc, mins, shown };
   }
 
   function updateMeters() {
     const s = stats();
-    $('#mWpm').textContent = Math.round(s.wpm);
+    $('#mWpm').textContent = Math.round(s.shown);
     $('#mAcc').textContent = Math.round(s.acc);
     $('#mErr').textContent = session.errors;
     if (session.opts.seconds) $('#mTime').textContent = clock(session.opts.seconds - s.mins * 60);
@@ -321,6 +383,12 @@
   function finish() {
     const s = stats();
     const o = session.opts;
+    if (o.onDone) {
+      // A lesson step: hand the raw numbers to the lesson runner, which saves once at the end.
+      const raw = { correct: session.correct, presses: session.presses, errors: session.errors, ms: s.mins * 60000, keyStats: session.keyStats };
+      stopSession();
+      return o.onDone(raw);
+    }
     const result = {
       profileId: current.id, kind: o.kind, wpm: s.wpm, accuracy: s.acc, errors: session.errors,
       seconds: Math.round(s.mins * 60), keyStats: session.keyStats
@@ -338,6 +406,101 @@
     }
     const saved = S.addResult(result);
     viewResult(result, o, saved);
+  }
+
+
+  // ---------------- Lesson intro and steps (like typing.com: learn each key, then mix, then practise) ----------------
+  const DRILL_UNITS = ['Home row', 'Top row', 'Bottom row', 'Numbers'];
+
+  function buildSteps(l) {
+    const steps = [];
+    [...l.newKeys].forEach(k => {
+      const info = keyInfo(k);
+      const h = info.home;
+      let text;
+      if (k === h) text = Array(6).fill(k + k + k).join(' ') + ' ' + Array(6).fill(k).join(' ');
+      else text = Array(5).fill(h + k + h).join(' ') + ' ' + Array(4).fill(k + k + k).join(' ') + ' ' + Array(3).fill(h + k).join(' ');
+      steps.push({ title: 'Learn ' + capName(k), text, key: k });
+    });
+    if (l.newKeys.length > 1 && DRILL_UNITS.indexOf(l.unit) >= 0) {
+      const homes = [...l.newKeys].map(k => keyInfo(k).home).join('');
+      steps.push({ title: 'Mix', text: window.KB_DRILL(l.newKeys + homes, 12) });
+    }
+    steps.push({ title: 'Practice', text: l.text });
+    return steps;
+  }
+
+  function viewLessonIntro(l) {
+    const keys = [...l.newKeys];
+    const infos = keys.map(keyInfo);
+    const fingers = [...new Set(infos.flatMap(i => i.shiftFinger ? [i.finger, i.shiftFinger] : [i.finger]))];
+    const steps = buildSteps(l);
+    const homeTip = l.order === 1 ? `<div class="card tip"><h2>Before you start: the home row</h2>
+        <p>Put your <b>left</b> fingers on <span class="cap sm">A</span> <span class="cap sm">S</span> <span class="cap sm">D</span> <span class="cap sm">F</span> and your <b>right</b> fingers on <span class="cap sm">J</span> <span class="cap sm">K</span> <span class="cap sm">L</span> <span class="cap sm">;</span>. Rest your thumbs on the space bar.</p>
+        <p>Feel the small bumps on <b>F</b> and <b>J</b>: they let you find the home row without looking. After every key, your finger goes back home. Keep your eyes on the screen.</p></div>` : '';
+    const shiftTip = l.unit === 'Capitals' ? `<div class="card tip"><h2>How Shift works</h2><p>To type a capital, hold <b>Shift</b> with the little finger of the <b>other</b> hand, press the letter, then let go. Letters on your left hand use <b>Right Shift</b>; letters on your right hand use <b>Left Shift</b>.</p></div>` : '';
+    render(`<main class="wrap">${header(l.id + ' - ' + l.title, 'lessons')}
+      <p class="muted center">${esc(l.unit)}</p>
+      ${homeTip}${shiftTip}
+      ${keys.length ? `<h2>New keys in this lesson</h2>
+        <div class="newkeys">${infos.map(i => `<div class="nk f-${i.finger}">
+          <span class="cap lg">${esc(i.ch.toUpperCase())}</span>
+          <div><b>${esc(fingerTitle(i.finger))}</b>${i.shift ? ' <span class="muted">+ Shift</span>' : ''}<p>${esc(i.how)}</p></div></div>`).join('')}</div>`
+        : `<p class="note">Review lesson - no new keys. Keep your fingers on the home row and use the right finger for every key. Watch the hands below the keyboard if you are not sure.</p>`}
+      <div class="intro-visual">${keyboardHtml()}${handsSvg('big')}</div>
+      <h2>Steps</h2>
+      <ol class="dots big">${steps.map(st => `<li>${esc(st.title)}</li>`).join('')}</ol>
+      <div class="row center-row"><button class="primary" id="startLesson" autofocus>Start lesson</button><span class="muted">or press Enter</span></div>
+    </main>`);
+    keys.forEach(k => {
+      const info = keyInfo(k);
+      const el = document.querySelector(`.kb .k[data-k="${CSS.escape(info.key)}"]`);
+      if (el) el.classList.add('new');
+    });
+    lightFingers(document, fingers);
+    $('#startLesson').addEventListener('click', () => runLesson(l, steps, 0, { correct: 0, presses: 0, errors: 0, ms: 0, keyStats: {} }));
+  }
+
+  function runLesson(l, steps, i, agg) {
+    startTyping({
+      kind: 'lesson', title: l.id + ' - ' + l.title, text: steps[i].text, lessonId: l.id, steps, stepIndex: i,
+      onDone: raw => {
+        agg.correct += raw.correct; agg.presses += raw.presses; agg.errors += raw.errors; agg.ms += raw.ms;
+        Object.entries(raw.keyStats).forEach(([k, v]) => {
+          const a = agg.keyStats[k] || (agg.keyStats[k] = { presses: 0, misses: 0 });
+          a.presses += v.presses; a.misses += v.misses;
+        });
+        const wpm = raw.ms > 0 ? (raw.correct / 5) / (raw.ms / 60000) : 0;
+        const acc = raw.presses ? (raw.presses - raw.errors) / raw.presses * 100 : 100;
+        if (i + 1 < steps.length) return viewStepDone(l, steps, i, agg, wpm, acc);
+        finishLesson(l, agg);
+      }
+    });
+  }
+
+  function viewStepDone(l, steps, i, agg, wpm, acc) {
+    const next = steps[i + 1];
+    render(`<main class="wrap narrow">${header(l.id + ' - ' + l.title, 'lessons')}
+      <ol class="dots">${steps.map((st, j) => `<li class="${j <= i ? 'done' : j === i + 1 ? 'now' : ''}">${esc(st.title)}</li>`).join('')}</ol>
+      <div class="card result">
+        <p class="level sm">${esc(steps[i].title)} done</p>
+        <div class="nums"><div><b>${Math.round(wpm)}</b><span>WPM</span></div><div><b>${Math.round(acc)}%</b><span>accuracy</span></div></div>
+        <p>${acc >= 95 ? 'Great accuracy.' : 'Slow down a little and look at the screen, not the keys.'} Next: <b>${esc(next.title)}</b>.</p>
+        <div class="row"><button class="primary" id="nextStep" autofocus>Continue</button><button id="redo">Repeat this step</button></div>
+      </div></main>`);
+    $('#nextStep').addEventListener('click', () => runLesson(l, steps, i + 1, agg));
+    $('#redo').addEventListener('click', () => runLesson(l, steps, i, agg));
+  }
+
+  function finishLesson(l, agg) {
+    const wpm = agg.ms > 0 ? (agg.correct / 5) / (agg.ms / 60000) : 0;
+    const acc = agg.presses ? (agg.presses - agg.errors) / agg.presses * 100 : 100;
+    const result = {
+      profileId: current.id, kind: 'lesson', wpm, accuracy: acc, errors: agg.errors, seconds: Math.round(agg.ms / 1000),
+      keyStats: agg.keyStats, lessonId: l.id, title: l.id + ' - ' + l.title, stars: acc >= 97 ? 3 : acc >= 90 ? 2 : 1
+    };
+    const saved = S.addResult(result);
+    viewResult(result, { kind: 'lesson', lessonId: l.id, title: result.title }, saved);
   }
 
   // Results (FR 2.3, 2.4, 3.5)
@@ -561,7 +724,7 @@
     const les = e.target.closest('[data-lesson]');
     if (les) {
       const l = LESSONS.find(x => x.id === les.dataset.lesson);
-      if (l) startTyping({ kind: 'lesson', title: l.id + ' - ' + l.title, text: l.text, lessonId: l.id });
+      if (l) viewLessonIntro(l);
     }
   });
 
