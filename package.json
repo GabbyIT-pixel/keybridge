@@ -4,7 +4,7 @@
   "description": "KeyBridge - a free, offline typing tutor for students. All lessons free, placement test available any time.",
   "main": "main.js",
   "author": "Gabriel Mugisha",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "scripts": {
     "start": "electron .",

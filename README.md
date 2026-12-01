@@ -141,8 +141,10 @@ The project proposal and the Software Requirements Specification (SRS) describe 
 
 ## Author
 
-Gabriel Mugisha, African Leadership University (ALU)
+Gabriel Mugisha - [gabrielmugisha.tech](https://gabrielmugisha.tech)
 
-## License
+## Licence
 
-MIT
+Copyright (c) 2026 Gabriel Mugisha. All rights reserved.
+
+The KeyBridge app is free to download, use and share. The source code, lessons, videos and logo may not be copied, changed or reused without written permission. See [LICENSE](LICENSE).
