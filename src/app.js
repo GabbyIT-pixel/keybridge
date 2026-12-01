@@ -192,14 +192,49 @@
   let installEvt = null;
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; refreshInstall(); });
   window.addEventListener('appinstalled', () => { installEvt = null; refreshInstall(); });
-  const canInstall = () => location.protocol.startsWith('http') && !STANDALONE && (!!installEvt || IOS);
+  const WEB = location.protocol.startsWith('http');
+  const canInstall = () => WEB && !STANDALONE;
   const installBtn = () => canInstall() ? '<button class="guide" data-go="install">Install app</button>' : '';
-  function refreshInstall() { document.querySelectorAll('.install-slot').forEach(el => { el.innerHTML = installBtn(); }); }
+  const ANDROID = /Android/i.test(navigator.userAgent);
+  const DEVICE = ANDROID ? 'android' : IOS ? 'ios' : /Macintosh/.test(navigator.userAgent) ? 'mac' : 'computer';
+  // The Android app file (APK) lives at the website root once it has been built.
+  let apkUrl = null;
+  if (WEB && !STANDALONE) {
+    const u = new URL('../KeyBridge.apk', location.href).href;
+    fetch(u, { method: 'HEAD' }).then(r => { if (r.ok && !/text\/html/.test(r.headers.get('content-type') || '')) { apkUrl = u; refreshInstall(); } }).catch(() => {});
+  }
+  const STEPS = {
+    android: ['Android', 'In Chrome, tap the menu <b>&#8942;</b>, then <b>Install app</b> (or <b>Add to Home screen</b>).'],
+    ios: ['iPhone or iPad', 'In Safari, tap <b>Share</b> (the square with an arrow), then <b>Add to Home Screen</b>, then <b>Add</b>.'],
+    computer: ['Computer', 'In Chrome or Edge, click the install icon <b>&#8853;</b> at the right of the address bar, then <b>Install</b>.'],
+    mac: ['Mac', 'In Safari, choose <b>File</b>, then <b>Add to Dock</b>. In Chrome, click the install icon <b>&#8853;</b> in the address bar.']
+  };
+  // "Install KeyBridge" card: one tap where the browser allows it, otherwise the steps for this device.
+  function installCard() {
+    if (!WEB || STANDALONE || S.db.settings.hideInstall) return '';
+    const mine = STEPS[DEVICE];
+    const others = Object.keys(STEPS).filter(k => k !== DEVICE);
+    return `<section class="card install-card" aria-label="Install KeyBridge">
+      <img src="icon-192.png" alt="" width="64" height="64">
+      <div class="ic-body">
+        <h2>Install KeyBridge</h2>
+        <p>Put KeyBridge on your ${DEVICE === 'computer' || DEVICE === 'mac' ? 'computer' : 'home screen'}. It opens in its own window and works without internet.</p>
+        ${installEvt ? '<button class="primary" data-go="install">Install now</button>' : `<p class="ic-steps"><b>${mine[0]}:</b> ${mine[1]}</p>`}
+        ${apkUrl ? `<p class="ic-apk"><a class="btn-link" href="${apkUrl}" download>Download the Android app file (APK)</a> - share it phone to phone, no internet needed.</p>` : ''}
+        <details><summary>Other devices</summary>${others.map(k => `<p><b>${STEPS[k][0]}:</b> ${STEPS[k][1]}</p>`).join('')}</details>
+      </div>
+      <button class="ghost small ic-close" data-go="hideinstall" aria-label="Hide this card">Not now</button>
+    </section>`;
+  }
+  function refreshInstall() {
+    document.querySelectorAll('.install-slot').forEach(el => { el.innerHTML = installBtn(); });
+    document.querySelectorAll('.install-card-slot').forEach(el => { el.innerHTML = installCard(); });
+  }
   async function doInstall() {
     if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) { /* closed */ } installEvt = null; refreshInstall(); return; }
     const d = document.createElement('div');
     d.className = 'modal';
-    d.innerHTML = `<div class="card"><h2>Install KeyBridge</h2><ol class="prose"><li>Tap the <b>Share</b> button in Safari (the square with an arrow).</li><li>Tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. KeyBridge appears on your home screen and works offline.</li></ol><div class="row"><button class="primary" id="iOk">OK</button></div></div>`;
+    d.innerHTML = `<div class="card"><h2>Install KeyBridge</h2><p>${STEPS[DEVICE][1]}</p><p class="muted">KeyBridge then opens from your ${DEVICE === 'computer' || DEVICE === 'mac' ? 'apps' : 'home screen'} and works offline.</p><div class="row"><button class="primary" id="iOk">OK</button></div></div>`;
     document.body.appendChild(d);
     d.querySelector('#iOk').onclick = () => d.remove();
     d.querySelector('#iOk').focus();
@@ -237,6 +272,7 @@
       <div class="brand"><img class="logo-img" src="logo.png" alt="KeyBridge logo" width="72" height="72"><div><h1>KeyBridge</h1><p>Free typing lessons that work without internet.</p></div></div>
       ${msg ? `<p class="note">${esc(msg)}</p>` : ''}
       <p class="row">${guideBtn('guide-01-getting-started', 'New here? Watch how to start')} <button class="ghost" data-go="guides">All video guides</button></p>
+      <div class="install-card-slot">${installCard()}</div>
       <h2>Who is typing?</h2>
       ${list ? `<ul class="profiles">${list}</ul>` : '<p class="muted">No profiles yet. Create the first one below.</p>'}
       <form id="newProfile" class="card">
@@ -325,6 +361,7 @@
           <button class="${rec ? '' : 'primary'}" data-go="lessons">Browse all lessons</button>
         </div>
       </section>
+      <div class="install-card-slot">${installCard()}</div>
       <nav class="row">
         <button data-go="progress">My progress</button>
         <button data-go="weak">Practise weak keys</button>
@@ -847,7 +884,7 @@
   const ROUTES = {
     profiles: () => viewProfiles(), logout: () => viewProfiles(), home: () => viewHome(), lessons: () => viewLessons(),
     progress: () => viewProgress(), weak: () => viewWeak(), profile: () => viewProfile(), settings: () => viewSettings(),
-    teacher: () => viewTeacherGate(), help: () => viewHelp(), guides: () => viewGuides(), install: () => doInstall(),
+    teacher: () => viewTeacherGate(), help: () => viewHelp(), guides: () => viewGuides(), install: () => doInstall(), hideinstall: () => { S.db.settings.hideInstall = true; S.save(); refreshInstall(); },
     starttest: () => {
       // Custom length chosen but not valid: ask for a number instead of starting.
       const custom = document.querySelector('input[name=testLen][value=custom]:checked');

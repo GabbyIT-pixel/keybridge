@@ -52,7 +52,14 @@ KeyBridge has its own website: **https://keybridge.gabrielmugisha.tech**
 - `/app/` is the app itself, in the browser. After the first visit it works offline and can be installed like an app on Android, iPhone, iPad, Chromebook, Windows, Mac and Linux.
 - The page recognises the visitor's device and shows the easiest way to get KeyBridge on it.
 
-The site is built from `site/` and `src/` by `scripts/build-site.sh` and published by GitHub Pages (`.github/workflows/pages.yml`) on every push to `main`. The download buttons point to the files attached to the latest GitHub release: `KeyBridge-Windows.zip`, `KeyBridge-Linux.AppImage` and `KeyBridge-AnyComputer.zip`.
+The site is built from `site/` and `src/` and published from the `gh-pages` branch (GitHub Pages, custom domain in `site/CNAME`). To update the live site:
+
+```bash
+sh scripts/publish-site.sh
+git push origin main gh-pages
+```
+
+The download buttons point to the files attached to the latest GitHub release: `KeyBridge-Windows.zip`, `KeyBridge-Linux.AppImage` and `KeyBridge-AnyComputer.zip`. The Android app file is served from the site itself at `/KeyBridge.apk` (built with PWABuilder), with `/.well-known/assetlinks.json` so it opens full screen. The signing key is never stored in this repository.
 
 ## Run it
 
@@ -103,7 +110,7 @@ keybridge/
 │   ├── store.js       Local data layer: profiles, results, salted PIN hashing, backup
 │   └── app.js         Screens, typing engine, levels, teacher mode
 ├── site/              Website home page (keybridge.gabrielmugisha.tech)
-├── scripts/           build-site.sh: builds the website into _site/
+├── scripts/           build-site.sh and publish-site.sh (website → gh-pages branch)
 ├── tools/video/       Scripts that record the video guides
 ├── assets/            App icon: icon.svg (source), icon.png, icon.ico, sizes for installers
 └── docs/

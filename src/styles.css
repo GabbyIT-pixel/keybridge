@@ -215,3 +215,14 @@ th { font-size: .85em; color: var(--muted); }
 .touch-in { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; font-size: 16px; }
 .touch-tip { font-size: .85em; margin-top: 6px; }
 .install-slot:empty { display: none; }
+/* Install card (website version) */
+.install-card { display: grid; grid-template-columns: 64px 1fr auto; gap: 16px; align-items: start; border-left: 6px solid var(--brand); margin: 16px 0; }
+.install-card img { border-radius: 14px; }
+.install-card h2 { margin-bottom: 4px; }
+.install-card p { margin: 0 0 8px; }
+.ic-steps { background: var(--bg); border-radius: 8px; padding: 8px 12px; }
+.install-card details { color: var(--muted); font-size: .92em; }
+.install-card summary { cursor: pointer; color: var(--brand); font-weight: 600; margin-bottom: 6px; }
+.install-card details p { margin: 4px 0; }
+.btn-link { color: var(--brand); font-weight: 700; }
+@media (max-width: 600px) { .install-card { grid-template-columns: 48px 1fr; } .install-card img { width: 48px; height: 48px; } .ic-close { grid-column: 1 / -1; justify-self: start; } }

@@ -74,6 +74,17 @@ h2{font-size:clamp(30px,3.6vw,44px)}
 .yours{display:flex;flex-wrap:wrap;align-items:center;gap:16px;background:var(--navy);color:#fff;border-radius:18px;padding:20px 24px;margin-bottom:22px}
 .yours p{margin:0;font:600 20px Outfit,sans-serif;flex:1 1 260px}
 .yours small{display:block;font:400 15px Inter,sans-serif;color:#b9cbdb}
+.apk{background:#fff;border:2px solid var(--c3);border-radius:18px;padding:24px;margin-top:22px}
+.apk-head{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.apk-head img{border-radius:14px}
+.apk-head div{flex:1 1 260px}
+.apk-head h3{font-size:24px;margin:0 0 2px}
+.apk-head p{margin:0;color:var(--muted)}
+.apk-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:18px}
+.apk-cols h4{font:600 16px Outfit,sans-serif;color:var(--brand);margin:0 0 6px}
+.apk-cols ol{padding-left:20px;margin:0 0 10px}
+.apk-cols p{margin:0;font-size:15.5px}
+@media(max-width:760px){.apk-cols{grid-template-columns:1fr}}
 .offline-note{margin:22px 0 0;background:#fff;border:1px dashed var(--brand);border-radius:14px;padding:16px 20px}
 .offline-note a{color:var(--brand);font-weight:600}
 .ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
@@ -166,6 +177,33 @@ footer a{color:#fff}
         <a class="btn dark" href="app/">Open and install</a>
       </article>
     </div>
+    <section class="apk" id="apk" hidden aria-labelledby="apk-h">
+      <div class="apk-head">
+        <img src="img/logo.png" alt="" width="64" height="64">
+        <div><h3 id="apk-h">Android app file (APK)</h3><p>Download it once, then share it from phone to phone with no internet.</p></div>
+        <a class="btn main" href="KeyBridge.apk" download>Download the APK</a>
+      </div>
+      <div class="apk-cols">
+        <div lang="en">
+          <h4>English</h4>
+          <ol>
+            <li>Tap <b>Download the APK</b>.</li>
+            <li>Open the file. If your phone asks, allow <b>Install unknown apps</b> for your browser or Files app.</li>
+            <li>Tap <b>Install</b>. Open KeyBridge once with internet. After that it works offline.</li>
+          </ol>
+          <p><b>Share it:</b> send <b>KeyBridge.apk</b> to other phones by Bluetooth, Xender, ShareIt or Nearby Share. No internet is needed.</p>
+        </div>
+        <div lang="rw">
+          <h4>Kinyarwanda</h4>
+          <ol>
+            <li>Kanda <b>Download the APK</b> kugira ngo uyikureho.</li>
+            <li>Fungura iyo dosiye. Telefoni nibigusaba, emera <b>Install unknown apps</b> kuri mushakisha cyangwa kuri Files.</li>
+            <li>Kanda <b>Install</b>. Fungura KeyBridge rimwe ufite interineti. Nyuma yaho ikora nta interineti.</li>
+          </ol>
+          <p><b>Yisangize abandi:</b> ohereza <b>KeyBridge.apk</b> kuri telefoni z'abandi ukoresheje Bluetooth, Xender, ShareIt cyangwa Nearby Share. Nta interineti bisaba.</p>
+        </div>
+      </div>
+    </section>
     <p class="offline-note"><b>No internet at school?</b> Download the <a href="https://github.com/GabbyIT-pixel/keybridge/releases/latest/download/KeyBridge-AnyComputer.zip">any-computer zip (45 MB)</a>, copy it with a USB stick, and double-click <b>index.html</b> on any computer. Every lesson and video works offline.</p>
   </div>
 </section>
@@ -211,6 +249,14 @@ footer a{color:#fff}
   const os = /Android/i.test(ua) ? 'android'
     : (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'ios'
     : /CrOS/.test(ua) ? 'chromebook' : /Windows/.test(ua) ? 'windows' : /Macintosh|Mac OS X/.test(ua) ? 'mac' : /Linux/.test(ua) ? 'linux' : '';
+  // Show the Android app file section only once KeyBridge.apk is on the site.
+  fetch('KeyBridge.apk', { method: 'HEAD' }).then(r => {
+    if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) return;
+    document.getElementById('apk').hidden = false;
+    const a = document.createElement('a');
+    a.className = 'btn line'; a.href = '#apk'; a.textContent = 'Or get the APK file';
+    document.querySelector('.dev[data-os="android"]').appendChild(a);
+  }).catch(() => {});
   const card = os && document.querySelector('.dev[data-os="' + os + '"]');
   if (card) {
     card.classList.add('mine');

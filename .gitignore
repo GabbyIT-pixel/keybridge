@@ -7,3 +7,9 @@ Thumbs.db
 tools/video/models/
 tools/video/cache/
 _site/
+.gh-pages/
+
+# Android signing keys must never be committed
+*.keystore
+*.jks
+signing-key-info.txt
