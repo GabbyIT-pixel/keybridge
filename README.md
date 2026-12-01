@@ -49,9 +49,10 @@ If accuracy is below 90%, the level drops by one band.
 KeyBridge has its own website: **https://keybridge.gabrielmugisha.tech**
 
 - `/` is the home page, with download buttons.
-- `/app/` is the app itself, in the browser. After the first visit it works offline and can be installed like an app.
+- `/app/` is the app itself, in the browser. After the first visit it works offline and can be installed like an app on Android, iPhone, iPad, Chromebook, Windows, Mac and Linux.
+- The page recognises the visitor's device and shows the easiest way to get KeyBridge on it.
 
-The site is built from `site/` and `src/` by `scripts/build-site.sh` and published by GitHub Pages (`.github/workflows/pages.yml`) on every push to `main`. The download buttons point to the files attached to the latest GitHub release: `KeyBridge-Windows.zip` and `KeyBridge-AnyComputer.zip`.
+The site is built from `site/` and `src/` by `scripts/build-site.sh` and published by GitHub Pages (`.github/workflows/pages.yml`) on every push to `main`. The download buttons point to the files attached to the latest GitHub release: `KeyBridge-Windows.zip`, `KeyBridge-Linux.AppImage` and `KeyBridge-AnyComputer.zip`.
 
 ## Run it
 
