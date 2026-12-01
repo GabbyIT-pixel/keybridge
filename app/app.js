@@ -188,7 +188,8 @@
 
   // ---------------- Install as an app (website version only) ----------------
   const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const NATIVE = !!window.Capacitor; // the fully offline Android app
+  const STANDALONE = NATIVE || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   let installEvt = null;
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; refreshInstall(); });
   window.addEventListener('appinstalled', () => { installEvt = null; refreshInstall(); });
@@ -939,7 +940,7 @@
   viewProfiles();
 
   // Web version only: cache the app for offline use (not used in the desktop app or when opened from a folder).
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && /gabrielmugisha\.tech$|github\.io$|^localhost$/.test(location.hostname)) {
+  if (!window.Capacitor && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && /gabrielmugisha\.tech$|github\.io$|^localhost$/.test(location.hostname)) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 })();
