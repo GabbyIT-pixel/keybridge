@@ -148,6 +148,8 @@
   }
 
   // ---------------- Video guides (offline, src/videos/) ----------------
+  // On the website the videos stream over the internet; in the zip, desktop and offline Android apps they are inside.
+  const DATA_NOTE = location.protocol.startsWith('http') && !window.Capacitor && location.hostname !== 'localhost';
   const G = window.KB_GUIDES;
   const guideBtn = (id, label) => `<button class="guide" data-guide="${id}"><span class="play" aria-hidden="true"></span>${esc(label || 'Watch guide')}</button>`;
 
@@ -160,9 +162,10 @@
     d.setAttribute('role', 'dialog');
     d.setAttribute('aria-label', 'Video guide: ' + title);
     d.innerHTML = `<div class="card vcard"><div class="vhead"><h2>${esc(title)}</h2><button class="ghost" id="vClose">Close</button></div>
-      <video controls autoplay playsinline preload="auto" src="videos/${esc(id)}.mp4"></video>
+      <video controls autoplay playsinline preload="metadata" src="videos/${esc(id)}.mp4"></video>
       <p class="err" id="vErr" hidden>${location.protocol.startsWith('http') ? 'This video needs an internet connection in the online version. Download KeyBridge to watch every video offline.' : 'This video is not on this computer. Ask your teacher to reinstall KeyBridge.'}</p>
-      ${f ? `<p class="muted">${esc(f.desc)}</p>` : ''}</div>`;
+      ${f ? `<p class="muted">${esc(f.desc)}</p>` : ''}
+      ${DATA_NOTE ? '<p class="data-note">This video streams from the internet and uses about 1 MB of data per minute. Lessons and tests use no data.</p>' : ''}</div>`;
     document.body.appendChild(d);
     const v = d.querySelector('video');
     v.addEventListener('error', () => { d.querySelector('#vErr').hidden = false; v.hidden = true; });
@@ -178,7 +181,7 @@
     const units = [];
     LESSONS.forEach(l => { let u = units.find(x => x.name === l.unit); if (!u) units.push(u = { name: l.unit, items: [] }); u.items.push(l); });
     render(`<main class="wrap">${header('Video guides', current ? 'home' : 'profiles')}
-      <p class="muted">Short videos that show you how to use KeyBridge, from the first screen to the last. They play without internet.</p>
+      <p class="muted">Short videos that show you how to use KeyBridge, from the first screen to the last.${DATA_NOTE ? ' On the website they stream over the internet (about 1 MB of data per minute); lessons and tests use no data. The offline versions have every video inside.' : ' They play without internet.'}</p>
       <h2>Using the app, start to finish</h2>
       <ol class="vlist">${G.features.map((g, i) => `<li><button class="vitem" data-guide="${g.id}"><span class="vnum">${i + 1}</span><span><b>${esc(g.title)}</b><small>${esc(g.desc)}</small></span><span class="play" aria-hidden="true"></span></button></li>`).join('')}</ol>
       <h2>One video for every lesson</h2>
@@ -223,7 +226,7 @@
     const mine = STEPS[DEVICE];
     const others = Object.keys(STEPS).filter(k => k !== DEVICE);
     return `<section class="card install-card" aria-label="Install KeyBridge">
-      <img src="icon-192.png" alt="" width="64" height="64">
+      <img src="logo.png" alt="" width="64" height="64">
       <div class="ic-body">
         <h2>Install KeyBridge</h2>
         <p>Put KeyBridge on your ${DEVICE === 'computer' || DEVICE === 'mac' ? 'computer' : 'home screen'}. It opens in its own window and works without internet.</p>
