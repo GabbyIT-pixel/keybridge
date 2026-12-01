@@ -200,3 +200,10 @@ th { font-size: .85em; color: var(--muted); }
 .target span.spc.ok { color: var(--ok); }
 .target span.spc.cur { color: #000; }
 .logo-img { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 6px 18px rgba(15, 61, 94, .25); }
+.lengths { border: 0; padding: 0; margin: 4px 0 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+.lengths legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
+.len { margin: 0; font-weight: 600; }
+.len input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.len span { display: inline-grid; place-items: center; min-width: 74px; min-height: 44px; padding: 0 14px; border: 2px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; }
+.len input:checked + span { border-color: var(--brand); background: var(--brand); color: #fff; }
+.len input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }

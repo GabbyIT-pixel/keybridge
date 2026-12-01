@@ -19,7 +19,7 @@ KeyBridge teaches touch typing on school and home computers that have no reliabl
 | Area | What it does | SRS ref |
 | --- | --- | --- |
 | Profiles | Several students share one computer, each with a local profile and an optional 4-digit PIN | FR 1.1-1.3 |
-| Placement test | 1, 2 or 3-minute timed test, available any time; gives WPM, accuracy, level and a recommended lesson | FR 2.1-2.4 |
+| Placement test | Timed test, available any time; the student picks 1, 2, 3 or 5 minutes before starting; gives WPM, accuracy, level and a recommended lesson | FR 2.1-2.4 |
 | Lessons | 31 lessons that teach every key on the keyboard: home row, top row, bottom row, numbers, all symbols, Space, Enter, Tab, Backspace, Shift and capitals, then words, sentences and paragraphs | FR 3.1-3.2 |
 | Video guides | A short narrated video, with captions, for every lesson (31) and every feature (11), from getting started to backup; they play offline | User documentation (2.6) |
 | Lesson intro | Each lesson opens with its new keys: a big keycap, which finger presses it, and how to reach it from the home row, plus drawn hands with that finger lit up | FR 3.4 |

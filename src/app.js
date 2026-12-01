@@ -267,6 +267,11 @@
     }, 'profiles');
   }
 
+  // Test length: the student chooses before starting (remembered for next time).
+  const TEST_LENGTHS = [60, 120, 180, 300];
+  const minLabel = v => (v / 60) + ' min';
+  const minWords = v => (v / 60) + ' minute' + (v > 60 ? 's' : '');
+
   // Home: test is always available (FR 2.1)
   function viewHome(isNew) {
     const res = S.resultsFor(current.id);
@@ -279,7 +284,10 @@
       <section class="hero">
         <div class="card big">
           <h2>Placement test</h2>
-          <p>Type for ${S.db.settings.testSeconds / 60} minute${S.db.settings.testSeconds > 60 ? 's' : ''} to see your speed, accuracy and level. You can take it any time - no lessons needed first.</p>
+          <p>See your speed, accuracy and level. You can take it any time - no lessons needed first.</p>
+          <fieldset class="lengths"><legend>How long do you want to type?</legend>
+            ${TEST_LENGTHS.map(v => `<label class="len"><input type="radio" name="testLen" value="${v}" ${S.db.settings.testSeconds === v ? 'checked' : ''}><span>${minLabel(v)}</span></label>`).join('')}
+          </fieldset>
           ${last ? `<p class="stat"><b>${last.level}</b> &middot; ${Math.round(last.wpm)} WPM &middot; ${Math.round(last.accuracy)}% accuracy <span class="muted">(${fmtDate(last.date)})</span></p>` : ''}
           <div class="row"><button class="primary" data-go="test" autofocus>${last ? 'Retake the test' : 'Take the test'}</button>${guideBtn('guide-03-placement-test', 'How the test works')}</div>
         </div>
@@ -574,7 +582,7 @@
     const next = o.lessonId && LESSONS.find(l => l.order === LESSONS.find(x => x.id === o.lessonId).order + 1);
     render(`<main class="wrap narrow">${header(o.kind === 'test' ? 'Your test result' : 'Lesson complete', 'home')}
       <div class="card result">
-        ${r.level ? `<p class="level">${r.level}</p>` : `<p class="stars big" aria-label="${r.stars} stars">${'&#9733;'.repeat(r.stars)}${'&#9734;'.repeat(3 - r.stars)}</p>`}
+        ${r.level ? `<p class="muted">${minWords(Math.round((r.seconds || 60) / 60) * 60)} test</p><p class="level">${r.level}</p>` : `<p class="stars big" aria-label="${r.stars} stars">${'&#9733;'.repeat(r.stars)}${'&#9734;'.repeat(3 - r.stars)}</p>`}
         <div class="nums"><div><b>${Math.round(r.wpm)}</b><span>WPM</span></div><div><b>${Math.round(r.accuracy)}%</b><span>accuracy</span></div><div><b>${r.errors}</b><span>errors</span></div></div>
         ${rec ? `<p>We recommend starting with <b>${esc(rec.title)}</b> (${esc(rec.unit)}). You can also choose any other lesson.</p>` : ''}
         ${!saved ? '<p class="err">Could not save this result on this computer.</p>' : ''}
@@ -674,7 +682,7 @@
     render(`<main class="wrap narrow">${header('Settings', 'home', 'guide-09-settings')}
       <form id="set" class="card">
         <label>Text size<select name="textSize">${['small', 'medium', 'large'].map(v => `<option ${st.textSize === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
-        <label>Placement test length<select name="testSeconds">${[60, 120, 180].map(v => `<option value="${v}" ${st.testSeconds === v ? 'selected' : ''}>${v / 60} minute${v > 60 ? 's' : ''}</option>`).join('')}</select></label>
+        <label>Default placement test length<select name="testSeconds">${TEST_LENGTHS.map(v => `<option value="${v}" ${st.testSeconds === v ? 'selected' : ''}>${minWords(v)}</option>`).join('')}</select></label>
         <label class="check"><input type="checkbox" name="sound" ${st.sound ? 'checked' : ''}> Sound on mistakes</label>
         <button class="primary">Save settings</button>
       </form></main>`);
@@ -781,8 +789,11 @@
     profiles: () => viewProfiles(), logout: () => viewProfiles(), home: () => viewHome(), lessons: () => viewLessons(),
     progress: () => viewProgress(), weak: () => viewWeak(), profile: () => viewProfile(), settings: () => viewSettings(),
     teacher: () => viewTeacherGate(), help: () => viewHelp(), guides: () => viewGuides(),
-    test: () => startTyping({ kind: 'test', title: 'Placement test', seconds: S.db.settings.testSeconds, text: window.KB_TEST_BANK[Math.floor(Math.random() * window.KB_TEST_BANK.length)] })
+    test: () => startTyping({ kind: 'test', title: 'Placement test - ' + minWords(S.db.settings.testSeconds), seconds: S.db.settings.testSeconds, text: window.KB_TEST_BANK[Math.floor(Math.random() * window.KB_TEST_BANK.length)] })
   };
+  app.addEventListener('change', e => {
+    if (e.target.name === 'testLen') { S.db.settings.testSeconds = Number(e.target.value); S.save(); }
+  });
   app.addEventListener('click', e => {
     const gd = e.target.closest('[data-guide]');
     if (gd) return openGuide(gd.dataset.guide);
