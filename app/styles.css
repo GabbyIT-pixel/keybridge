@@ -226,3 +226,4 @@ th { font-size: .85em; color: var(--muted); }
 .install-card details p { margin: 4px 0; }
 .btn-link { color: var(--brand); font-weight: 700; }
 @media (max-width: 600px) { .install-card { grid-template-columns: 48px 1fr; } .install-card img { width: 48px; height: 48px; } .ic-close { grid-column: 1 / -1; justify-self: start; } }
+.ic-already { font-size: .9em; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; }
