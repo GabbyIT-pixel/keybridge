@@ -44,6 +44,15 @@ If accuracy is below 90%, the level drops by one band.
 - WPM = (correct characters / 5) / minutes
 - Accuracy = correct key presses / all key presses
 
+## Website
+
+KeyBridge has its own website: **https://keybridge.gabrielmugisha.tech**
+
+- `/` is the home page, with download buttons.
+- `/app/` is the app itself, in the browser. After the first visit it works offline and can be installed like an app.
+
+The site is built from `site/` and `src/` by `scripts/build-site.sh` and published by GitHub Pages (`.github/workflows/pages.yml`) on every push to `main`. The download buttons point to the files attached to the latest GitHub release: `KeyBridge-Windows.zip` and `KeyBridge-AnyComputer.zip`.
+
 ## Run it
 
 **Option 1: in a browser (no install).** Open `src/index.html` in Chrome, Edge or Firefox. Everything works offline.
@@ -92,6 +101,8 @@ keybridge/
 │   ├── logo.png, favicon.png
 │   ├── store.js       Local data layer: profiles, results, salted PIN hashing, backup
 │   └── app.js         Screens, typing engine, levels, teacher mode
+├── site/              Website home page (keybridge.gabrielmugisha.tech)
+├── scripts/           build-site.sh: builds the website into _site/
 ├── tools/video/       Scripts that record the video guides
 ├── assets/            App icon: icon.svg (source), icon.png, icon.ico, sizes for installers
 └── docs/

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KeyBridge - Free typing lessons that work without internet</title>
+<meta name="description" content="KeyBridge is a free typing tutor for students. Every lesson is free, every key is taught, a level test is open any time, and it works with no internet.">
+<meta property="og:title" content="KeyBridge - Free typing lessons that work without internet">
+<meta property="og:description" content="31 free lessons, a level test any time, and a narrated video guide for every lesson. Works offline.">
+<meta property="og:image" content="https://keybridge.gabrielmugisha.tech/img/cover.png">
+<meta property="og:url" content="https://keybridge.gabrielmugisha.tech/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, clear, for students and teachers in schools with little internet.
+   IDEA: the home row - two keycaps (F and J) joined by a bridge, the app's own logo.
+   PICTURE: the real typing screen, framed like a laptop, on a deep night-blue field.
+   COLOUR and TYPE: navy ground, white type, the four finger colours as accents; Outfit + Inter.
+   LAYOUT: hero with picture, three ways to use it, what's inside, teachers, footer. */
+:root{--navy:#0f2236;--navy2:#16324d;--ink:#17233b;--muted:#5b6577;--paper:#f6f4ef;--brand:#1f5f8b;--c1:#ff6b5b;--c2:#ffb627;--c3:#3ccf7a;--c4:#3db5f2;--line:#dcd8cf}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper);overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0 0 .5em;text-wrap:balance}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:12px;font:600 17px Outfit,system-ui,sans-serif;text-decoration:none;border:2px solid transparent;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible{outline:3px solid var(--c2);outline-offset:3px}
+.btn.main{background:var(--c2);color:#1b1400}
+.btn.alt{border-color:rgba(255,255,255,.45);color:#fff}
+.btn.dark{background:var(--brand);color:#fff}
+.btn.line{border-color:var(--brand);color:var(--brand);background:#fff}
+.btn small{font:500 13px Inter,sans-serif;opacity:.8}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:rgba(15,34,54,.94);backdrop-filter:blur(8px);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:64px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:700 21px Outfit,sans-serif;text-decoration:none;margin-right:auto}
+.brand img{width:36px;height:36px;border-radius:9px}
+.top nav{display:flex;gap:18px;flex-wrap:wrap}
+.top nav a{text-decoration:none;opacity:.85;font-weight:500}
+.top nav a:hover{opacity:1}
+/* hero */
+.hero{background:radial-gradient(circle at 15% 20%,#1d3b57 0,var(--navy) 55%,#0a1828 100%);color:#fff;padding:clamp(40px,6vw,84px) 0 0;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:48px;align-items:center}
+.hero h1{font-size:clamp(40px,5.4vw,66px);letter-spacing:-1px}
+.hero h1 span{display:block;color:#d8ecf8;font-weight:600;font-size:.52em;letter-spacing:0;margin-top:14px}
+.hero p.lead{font-size:19px;color:#c9dbe9;max-width:520px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 14px}
+.note{color:#9fb6c9;font-size:14px}
+.laptop{position:relative;margin-bottom:-6px}
+.laptop .screen{background:#0b1622;border-radius:16px 16px 0 0;padding:12px 12px 0;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.laptop img{display:block;width:100%;height:auto;border-radius:8px 8px 0 0}
+.laptop .base{height:16px;background:linear-gradient(#c9d3dc,#94a3b1);border-radius:0 0 18px 18px;margin:0 -4%}
+.stripes{display:flex;height:10px}.stripes i{flex:1}
+.stripes i:nth-child(1){background:var(--c1)}.stripes i:nth-child(2){background:var(--c2)}.stripes i:nth-child(3){background:var(--c3)}.stripes i:nth-child(4){background:var(--c4)}
+/* sections */
+section.band{padding:clamp(48px,6vw,88px) 0}
+.kicker{font:600 15px Outfit,sans-serif;color:var(--brand);margin-bottom:6px}
+h2{font-size:clamp(30px,3.6vw,44px)}
+.sub{color:var(--muted);max-width:640px;margin:0 0 32px}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.way{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:12px;border-top:6px solid var(--c)}
+.way h3{font-size:24px;margin:0}
+.way ol{margin:0;padding-left:20px;color:var(--muted)}
+.way ol li{margin-bottom:4px}
+.way .btn{margin-top:auto;align-self:flex-start}
+.tag{font:600 13px Inter,sans-serif;color:var(--muted)}
+.inside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.inside img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 18px 40px rgba(15,34,54,.15)}
+.facts{list-style:none;padding:0;margin:0;display:grid;gap:16px}
+.facts li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+.facts b{display:block;font:600 19px Outfit,sans-serif}
+.facts span{color:var(--muted)}
+.dot{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:800 18px Outfit,sans-serif;color:#fff}
+.teach{background:var(--navy);color:#fff}
+.teach .sub{color:#b9cbdb}
+.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.tcard{background:var(--navy2);border-radius:16px;padding:22px}
+.tcard h3{font-size:20px}
+.tcard p{color:#b9cbdb;margin:0;font-size:15.5px}
+.warn{background:#fff8e6;border:1px solid #f3dca0;border-radius:12px;padding:14px 18px;margin-top:22px;font-size:15.5px}
+footer{background:#0a1828;color:#9fb6c9;padding:34px 0;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+footer a{color:#fff}
+@media(max-width:900px){.hero .wrap,.inside{grid-template-columns:1fr}.ways{grid-template-columns:1fr}.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.top nav{display:none}}
+@media(max-width:560px){.tgrid{grid-template-columns:1fr}.btn{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><img src="img/logo.png" alt="">KeyBridge</a>
+  <nav><a href="#get">Get KeyBridge</a><a href="#inside">What's inside</a><a href="#teachers">For teachers</a><a href="https://github.com/GabbyIT-pixel/keybridge">Source code</a></nav>
+  <a class="btn main" href="app/">Start typing</a>
+</div></header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Learn to type. Free. <span>No internet needed after the first download.</span></h1>
+      <p class="lead">KeyBridge teaches touch typing to students in schools and homes with little or no internet. Every lesson is free, every key is taught, and you can test your level any time.</p>
+      <div class="cta">
+        <a class="btn main" href="app/">Start typing now</a>
+        <a class="btn alt" href="#get">Download</a>
+      </div>
+      <p class="note">31 lessons &middot; 42 narrated video guides &middot; no account, no ads, no payment</p>
+    </div>
+    <div class="laptop" aria-hidden="true"><div class="screen"><img src="img/typing.png" alt="" width="1200" height="900"></div><div class="base"></div></div>
+  </div>
+  <div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+</section>
+
+<section class="band" id="get">
+  <div class="wrap">
+    <p class="kicker">Get KeyBridge</p>
+    <h2>Three ways to use it</h2>
+    <p class="sub">Pick the one that suits your computer. All three are the same app, with the same lessons.</p>
+    <div class="ways">
+      <article class="way" style="--c:var(--c2)">
+        <h3>Online, in your browser</h3>
+        <span class="tag">Any computer with a browser</span>
+        <ol><li>Click Start typing.</li><li>After the first visit it keeps working offline.</li><li>In Chrome or Edge, click Install in the address bar to add it like an app.</li></ol>
+        <a class="btn dark" href="app/">Start typing</a>
+      </article>
+      <article class="way" style="--c:var(--c4)">
+        <h3>Windows app</h3>
+        <span class="tag">Windows 10 or 11 &middot; 160 MB</span>
+        <ol><li>Download and unzip.</li><li>Double-click KeyBridge.exe.</li><li>If Windows warns you, click More info, then Run anyway.</li></ol>
+        <a class="btn dark" href="https://github.com/GabbyIT-pixel/keybridge/releases/latest/download/KeyBridge-Windows.zip">Download for Windows</a>
+      </article>
+      <article class="way" style="--c:var(--c3)">
+        <h3>Any computer, offline</h3>
+        <span class="tag">Windows, Mac, Linux, Chromebook &middot; 45 MB</span>
+        <ol><li>Download and unzip.</li><li>Double-click index.html.</li><li>It opens in your browser. Everything, videos included, works offline.</li></ol>
+        <a class="btn dark" href="https://github.com/GabbyIT-pixel/keybridge/releases/latest/download/KeyBridge-AnyComputer.zip">Download zip</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="inside" style="background:#fff">
+  <div class="wrap inside">
+    <img src="img/intro.png" alt="A KeyBridge lesson page: new keys, the finger to use, the keyboard and hands" width="1200" height="1236" loading="lazy">
+    <div>
+      <p class="kicker">What's inside</p>
+      <h2>Every key, the right finger, step by step</h2>
+      <ul class="facts">
+        <li><span class="dot" style="background:var(--c1)">1</span><div><b>A level test, any time</b><span>Take it before any lesson. Choose 1, 2, 3, 5 minutes or any length you like.</span></div></li>
+        <li><span class="dot" style="background:var(--c2)">2</span><div><b>31 free lessons</b><span>From the home row to every symbol, Enter, Tab and Backspace. Nothing is locked.</span></div></li>
+        <li><span class="dot" style="background:var(--c3)">3</span><div><b>The right finger, every time</b><span>The keyboard and two drawn hands light up the key and the finger to use.</span></div></li>
+        <li><span class="dot" style="background:var(--c4)">4</span><div><b>A video guide for everything</b><span>42 short narrated videos: one for every lesson and every feature.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band teach" id="teachers">
+  <div class="wrap">
+    <p class="kicker" style="color:var(--c2)">For teachers and computer labs</p>
+    <h2>Built for shared school computers</h2>
+    <p class="sub">Install once from a USB stick. No accounts, no internet, no cost.</p>
+    <div class="tgrid">
+      <div class="tcard"><h3>One computer, many students</h3><p>Each student picks their name, with an optional PIN.</p></div>
+      <div class="tcard"><h3>Class summary</h3><p>Teacher mode shows every student's level, best speed and lessons.</p></div>
+      <div class="tcard"><h3>Export results</h3><p>Save class results as a spreadsheet file for your records.</p></div>
+      <div class="tcard"><h3>Backup and move</h3><p>Copy all results to another computer with one file.</p></div>
+    </div>
+    <p class="warn" style="color:var(--ink)"><b>Privacy:</b> KeyBridge never sends data anywhere. Results stay on the computer where they were typed.</p>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <span>KeyBridge &middot; made by Gabriel Mugisha, African Leadership University</span>
+  <span><a href="https://gabrielmugisha.tech">gabrielmugisha.tech</a> &middot; <a href="https://github.com/GabbyIT-pixel/keybridge">Source code (MIT licence)</a></span>
+</div></footer>
+</body>
+</html>

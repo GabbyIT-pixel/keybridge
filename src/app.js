@@ -161,7 +161,7 @@
     d.setAttribute('aria-label', 'Video guide: ' + title);
     d.innerHTML = `<div class="card vcard"><div class="vhead"><h2>${esc(title)}</h2><button class="ghost" id="vClose">Close</button></div>
       <video controls autoplay playsinline preload="auto" src="videos/${esc(id)}.mp4"></video>
-      <p class="err" id="vErr" hidden>This video is not on this computer. Ask your teacher to reinstall KeyBridge.</p>
+      <p class="err" id="vErr" hidden>${location.protocol.startsWith('http') ? 'This video needs an internet connection in the online version. Download KeyBridge to watch every video offline.' : 'This video is not on this computer. Ask your teacher to reinstall KeyBridge.'}</p>
       ${f ? `<p class="muted">${esc(f.desc)}</p>` : ''}</div>`;
     document.body.appendChild(d);
     const v = d.querySelector('video');
@@ -846,4 +846,9 @@
 
   setTextSize();
   viewProfiles();
+
+  // Web version only: cache the app for offline use (not used in the desktop app or when opened from a folder).
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && /gabrielmugisha\.tech$|github\.io$|^localhost$/.test(location.hostname)) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
 })();
