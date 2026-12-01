@@ -1,0 +1,38 @@
+name: Build KeyBridge Offline (Android)
+
+# Run it from the Actions tab: "Build KeyBridge Offline (Android)" -> "Run workflow".
+# It packs every lesson and video into an Android app that works with no internet,
+# then attaches KeyBridge-Offline.apk to the latest release.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - name: Build the offline Android app
+        run: bash scripts/build-offline-android.sh
+      - name: Keep a copy on this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: KeyBridge-Offline
+          path: KeyBridge-Offline.apk
+      - name: Attach it to the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh release list --limit 1 --exclude-drafts --json tagName -q '.[0].tagName')
+          gh release upload "$TAG" KeyBridge-Offline.apk --clobber
+          echo "Attached to release $TAG"

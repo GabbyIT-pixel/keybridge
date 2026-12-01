@@ -80,6 +80,12 @@ npm run dist
 
 The installer is written to `dist/`. It is `.exe` on Windows, `.AppImage` on Linux and `.dmg` on macOS.
 
+## KeyBridge Offline (Android, no internet needed even once)
+
+The website version and the small APK need internet the first time they open. **KeyBridge Offline** has every lesson and video packed inside (about 50 MB), so it works the first time with no internet and can be shared phone to phone.
+
+It is built on GitHub: **Actions → Build KeyBridge Offline (Android) → Run workflow**. After about 5 minutes, `KeyBridge-Offline.apk` is attached to the latest release. The recipe is `scripts/build-offline-android.sh`.
+
 ## Re-recording the video guides
 
 The guides are real screen recordings of the app with a spoken voice. The scripts in `tools/video/` make them. The voice is [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), a free text-to-speech model that runs offline. After changing lessons or screens, run:

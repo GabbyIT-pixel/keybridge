@@ -13,3 +13,4 @@ _site/
 *.keystore
 *.jks
 signing-key-info.txt
+build/
