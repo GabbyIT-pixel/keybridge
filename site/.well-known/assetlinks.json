@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "keybridge.gabrielmugisha.tech",
+        "sha256_cert_fingerprints": ["2C:E0:03:83:FE:34:6E:EB:D8:CB:D7:3B:EF:E6:88:31:12:E2:88:1F:73:64:7D:9E:60:83:AA:5B:C9:32:16:B6"]
+      }
+    }]
