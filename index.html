@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KeyBridge - Free typing lessons that work without internet</title>
+<meta name="description" content="KeyBridge is a free typing tutor for students. Every lesson is free, every key is taught, a level test is open any time, and it works with no internet.">
+<meta property="og:title" content="KeyBridge - Free typing lessons that work without internet">
+<meta property="og:description" content="31 free lessons, a level test any time, and a narrated video guide for every lesson. Works offline.">
+<meta property="og:image" content="https://keybridge.gabrielmugisha.tech/img/cover.png">
+<meta property="og:url" content="https://keybridge.gabrielmugisha.tech/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, clear, for students and teachers in schools with little internet.
+   IDEA: the home row - two keycaps (F and J) joined by a bridge, the app's own logo.
+   PICTURE: the real typing screen, framed like a laptop, on a deep night-blue field.
+   COLOUR and TYPE: navy ground, white type, the four finger colours as accents; Outfit + Inter.
+   LAYOUT: hero with picture, three ways to use it, what's inside, teachers, footer. */
+:root{--navy:#0f2236;--navy2:#16324d;--ink:#17233b;--muted:#5b6577;--paper:#f6f4ef;--brand:#1f5f8b;--c1:#ff6b5b;--c2:#ffb627;--c3:#3ccf7a;--c4:#3db5f2;--line:#dcd8cf}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper);overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0 0 .5em;text-wrap:balance}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:12px;font:600 17px Outfit,system-ui,sans-serif;text-decoration:none;border:2px solid transparent;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible{outline:3px solid var(--c2);outline-offset:3px}
+.btn.main{background:var(--c2);color:#1b1400}
+.btn.alt{border-color:rgba(255,255,255,.45);color:#fff}
+.btn.dark{background:var(--brand);color:#fff}
+.btn.line{border-color:var(--brand);color:var(--brand);background:#fff}
+.btn{white-space:nowrap}
+.btn small{font:500 13px Inter,sans-serif;opacity:.85}
+.btn.main small{color:#3d2e00}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:rgba(15,34,54,.94);backdrop-filter:blur(8px);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:64px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:700 21px Outfit,sans-serif;text-decoration:none;margin-right:auto}
+.brand img{width:36px;height:36px;border-radius:9px}
+.top nav{display:flex;gap:18px;flex-wrap:wrap}
+.top nav a{text-decoration:none;opacity:.85;font-weight:500}
+.top nav a:hover{opacity:1}
+/* hero */
+.hero{background:radial-gradient(circle at 15% 20%,#1d3b57 0,var(--navy) 55%,#0a1828 100%);color:#fff;padding:clamp(40px,6vw,84px) 0 0;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:48px;align-items:center}
+.hero h1{font-size:clamp(40px,5.4vw,66px);letter-spacing:-1px}
+.hero h1 span{display:block;color:#d8ecf8;font-weight:600;font-size:.52em;letter-spacing:0;margin-top:14px}
+.hero p.lead{font-size:19px;color:#c9dbe9;max-width:520px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 14px}
+.note{color:#9fb6c9;font-size:14px}
+.laptop{position:relative;margin-bottom:-6px}
+.laptop .screen{background:#0b1622;border-radius:16px 16px 0 0;padding:12px 12px 0;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.laptop img{display:block;width:100%;height:auto;border-radius:8px 8px 0 0}
+.laptop .base{height:16px;background:linear-gradient(#c9d3dc,#94a3b1);border-radius:0 0 18px 18px;margin:0 -4%}
+.stripes{display:flex;height:10px}.stripes i{flex:1}
+.stripes i:nth-child(1){background:var(--c1)}.stripes i:nth-child(2){background:var(--c2)}.stripes i:nth-child(3){background:var(--c3)}.stripes i:nth-child(4){background:var(--c4)}
+/* sections */
+section.band{padding:clamp(48px,6vw,88px) 0}
+.kicker{font:600 15px Outfit,sans-serif;color:var(--brand);margin-bottom:6px}
+h2{font-size:clamp(30px,3.6vw,44px)}
+.sub{color:var(--muted);max-width:640px;margin:0 0 32px}
+.devices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.dev{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:10px;border-top:6px solid var(--c)}
+.dev h3{font-size:22px;margin:0}
+.dev ol{margin:0 0 6px;padding-left:20px;color:var(--muted);font-size:15.5px}
+.dev ol li{margin-bottom:3px}
+.dev .btn{margin-top:auto;align-self:flex-start}
+.dev.mine{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand)}
+.yours{display:flex;flex-wrap:wrap;align-items:center;gap:16px;background:var(--navy);color:#fff;border-radius:18px;padding:20px 24px;margin-bottom:22px}
+.yours p{margin:0;font:600 20px Outfit,sans-serif;flex:1 1 260px}
+.yours small{display:block;font:400 15px Inter,sans-serif;color:#b9cbdb}
+.apk{background:#fff;border:2px solid var(--c3);border-radius:18px;padding:24px;margin-top:22px}
+.apk-head{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.apk-head img{border-radius:14px}
+.apk-head div{flex:1 1 260px}
+.apk-head h3{font-size:24px;margin:0 0 2px}
+.apk-head p{margin:0;color:var(--muted)}
+.apk-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:18px}
+.apk-cols h4{font:600 16px Outfit,sans-serif;color:var(--brand);margin:0 0 6px}
+.apk-cols ol{padding-left:20px;margin:0 0 10px}
+.apk-cols p{margin:0;font-size:15.5px}
+@media(max-width:760px){.apk-cols{grid-template-columns:1fr}}
+.offline-note{margin:22px 0 0;background:#fff;border:1px dashed var(--brand);border-radius:14px;padding:16px 20px}
+.offline-note a{color:var(--brand);font-weight:600}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.way{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:12px;border-top:6px solid var(--c)}
+.way h3{font-size:24px;margin:0}
+.way ol{margin:0;padding-left:20px;color:var(--muted)}
+.way ol li{margin-bottom:4px}
+.way .btn{margin-top:auto;align-self:flex-start}
+.tag{font:600 13px Inter,sans-serif;color:var(--muted)}
+.inside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.inside img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 18px 40px rgba(15,34,54,.15)}
+.facts{list-style:none;padding:0;margin:0;display:grid;gap:16px}
+.facts li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+.facts b{display:block;font:600 19px Outfit,sans-serif}
+.facts span{color:var(--muted)}
+.dot{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:800 18px Outfit,sans-serif;color:#fff}
+.teach{background:var(--navy);color:#fff}
+.teach .sub{color:#b9cbdb}
+.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.tcard{background:var(--navy2);border-radius:16px;padding:22px}
+.tcard h3{font-size:20px}
+.tcard p{color:#b9cbdb;margin:0;font-size:15.5px}
+.warn{background:#fff8e6;border:1px solid #f3dca0;border-radius:12px;padding:14px 18px;margin-top:22px;font-size:15.5px}
+footer{background:#0a1828;color:#9fb6c9;padding:34px 0;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+footer a{color:#fff}
+@media(max-width:900px){.hero .wrap,.inside{grid-template-columns:1fr}.ways,.devices{grid-template-columns:1fr}.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.top nav{display:none}}
+@media(max-width:560px){.tgrid{grid-template-columns:1fr}.btn{width:100%;justify-content:center}.top .btn{width:auto;min-height:40px;padding:0 14px;font-size:15px}.top .wrap{flex-wrap:nowrap}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><img src="img/logo.png" alt="">KeyBridge</a>
+  <nav><a href="#get">Get KeyBridge</a><a href="#inside">What's inside</a><a href="#teachers">For teachers</a><a href="https://github.com/GabbyIT-pixel/keybridge">Source code</a></nav>
+  <a class="btn main" href="app/">Start typing</a>
+</div></header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Learn to type. Free. <span>No internet needed after the first download.</span></h1>
+      <p class="lead">KeyBridge teaches touch typing to students in schools and homes with little or no internet. Every lesson is free, every key is taught, and you can test your level any time.</p>
+      <div class="cta">
+        <a class="btn main" href="app/">Start typing now</a>
+        <a class="btn alt" href="#get">Get it for your device</a>
+      </div>
+      <p class="note">Phones, tablets and computers &middot; 31 lessons &middot; 42 narrated video guides &middot; no account, no ads, no payment</p>
+    </div>
+    <div class="laptop" aria-hidden="true"><div class="screen"><img src="img/typing.png" alt="" width="1200" height="900"></div><div class="base"></div></div>
+  </div>
+  <div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+</section>
+
+<section class="band" id="get">
+  <div class="wrap">
+    <p class="kicker">Get KeyBridge</p>
+    <h2>Works on every device</h2>
+    <p class="sub">Phones, tablets and computers. Pick yours below. Every version has the same free lessons.</p>
+    <div class="yours" id="yours" hidden></div>
+    <div class="devices">
+      <article class="dev" data-os="android" style="--c:var(--c3)">
+        <h3>Android phone or tablet</h3>
+        <ol><li>Open this site in Chrome.</li><li>Tap Start typing.</li><li>Tap <b>Install app</b>, or the menu &#8942; then <b>Install app</b>.</li></ol>
+        <a class="btn dark" href="app/">Open and install</a>
+      </article>
+      <article class="dev" data-os="ios" style="--c:var(--c4)">
+        <h3>iPhone or iPad</h3>
+        <ol><li>Open this site in Safari.</li><li>Tap Start typing.</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li></ol>
+        <a class="btn dark" href="app/">Open and install</a>
+      </article>
+      <article class="dev" data-os="windows" style="--c:var(--c2)">
+        <h3>Windows</h3>
+        <ol><li>Download and unzip.</li><li>Double-click <b>KeyBridge.exe</b>.</li><li>If Windows warns you: <b>More info</b>, then <b>Run anyway</b>.</li></ol>
+        <a class="btn dark" href="https://github.com/GabbyIT-pixel/keybridge/releases/latest/download/KeyBridge-Windows.zip">Download for Windows <small>160 MB</small></a>
+      </article>
+      <article class="dev" data-os="mac" style="--c:var(--c1)">
+        <h3>Mac</h3>
+        <ol><li>Open Start typing in Safari or Chrome.</li><li>Safari: <b>File</b>, then <b>Add to Dock</b>. Chrome: the install icon in the address bar.</li><li>Or download the zip and open <b>index.html</b>.</li></ol>
+        <a class="btn dark" href="app/">Open and install</a>
+      </article>
+      <article class="dev" data-os="linux" style="--c:var(--c3)">
+        <h3>Linux</h3>
+        <ol><li>Download the AppImage.</li><li>Right-click it, <b>Properties</b>, allow running as a program.</li><li>Double-click to start.</li></ol>
+        <a class="btn dark" href="https://github.com/GabbyIT-pixel/keybridge/releases/latest/download/KeyBridge-Linux.AppImage">Download for Linux <small>154 MB</small></a>
+      </article>
+      <article class="dev" data-os="chromebook" style="--c:var(--c4)">
+        <h3>Chromebook</h3>
+        <ol><li>Tap Start typing.</li><li>Click the install icon in the address bar.</li><li>KeyBridge opens from your app list, even offline.</li></ol>
+        <a class="btn dark" href="app/">Open and install</a>
+      </article>
+    </div>
+    <section class="apk" id="apk" hidden aria-labelledby="apk-h">
+      <div class="apk-head">
+        <img src="img/logo.png" alt="" width="64" height="64">
+        <div><h3 id="apk-h">Android app file (APK)</h3><p>Download it once, then share it from phone to phone with no internet.</p></div>
+        <a class="btn main" href="KeyBridge.apk" download>Download the APK</a>
+      </div>
+      <div class="apk-cols">
+        <div lang="en">
+          <h4>English</h4>
+          <ol>
+            <li>Tap <b>Download the APK</b>.</li>
+            <li>Open the file. If your phone asks, allow <b>Install unknown apps</b> for your browser or Files app.</li>
+            <li>Tap <b>Install</b>. Open KeyBridge once with internet. After that it works offline.</li>
+          </ol>
+          <p><b>Share it:</b> send <b>KeyBridge.apk</b> to other phones by Bluetooth, Xender, ShareIt or Nearby Share. No internet is needed.</p>
+        </div>
+        <div lang="rw">
+          <h4>Kinyarwanda</h4>
+          <ol>
+            <li>Kanda <b>Download the APK</b> kugira ngo uyikureho.</li>
+            <li>Fungura iyo dosiye. Telefoni nibigusaba, emera <b>Install unknown apps</b> kuri mushakisha cyangwa kuri Files.</li>
+            <li>Kanda <b>Install</b>. Fungura KeyBridge rimwe ufite interineti. Nyuma yaho ikora nta interineti.</li>
+          </ol>
+          <p><b>Yisangize abandi:</b> ohereza <b>KeyBridge.apk</b> kuri telefoni z'abandi ukoresheje Bluetooth, Xender, ShareIt cyangwa Nearby Share. Nta interineti bisaba.</p>
+        </div>
+      </div>
+    </section>
+    <p class="offline-note"><b>No internet at school?</b> Download the <a href="https://github.com/GabbyIT-pixel/keybridge/releases/latest/download/KeyBridge-AnyComputer.zip">any-computer zip (45 MB)</a>, copy it with a USB stick, and double-click <b>index.html</b> on any computer. Every lesson and video works offline.</p>
+  </div>
+</section>
+
+<section class="band" id="inside" style="background:#fff">
+  <div class="wrap inside">
+    <img src="img/intro.png" alt="A KeyBridge lesson page: new keys, the finger to use, the keyboard and hands" width="1200" height="1236" loading="lazy">
+    <div>
+      <p class="kicker">What's inside</p>
+      <h2>Every key, the right finger, step by step</h2>
+      <ul class="facts">
+        <li><span class="dot" style="background:var(--c1)">1</span><div><b>A level test, any time</b><span>Take it before any lesson. Choose 1, 2, 3, 5 minutes or any length you like.</span></div></li>
+        <li><span class="dot" style="background:var(--c2)">2</span><div><b>31 free lessons</b><span>From the home row to every symbol, Enter, Tab and Backspace. Nothing is locked.</span></div></li>
+        <li><span class="dot" style="background:var(--c3)">3</span><div><b>The right finger, every time</b><span>The keyboard and two drawn hands light up the key and the finger to use.</span></div></li>
+        <li><span class="dot" style="background:var(--c4)">4</span><div><b>A video guide for everything</b><span>42 short narrated videos: one for every lesson and every feature.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band teach" id="teachers">
+  <div class="wrap">
+    <p class="kicker" style="color:var(--c2)">For teachers and computer labs</p>
+    <h2>Built for shared school computers</h2>
+    <p class="sub">Install once from a USB stick. No accounts, no internet, no cost.</p>
+    <div class="tgrid">
+      <div class="tcard"><h3>One computer, many students</h3><p>Each student picks their name, with an optional PIN.</p></div>
+      <div class="tcard"><h3>Class summary</h3><p>Teacher mode shows every student's level, best speed and lessons.</p></div>
+      <div class="tcard"><h3>Export results</h3><p>Save class results as a spreadsheet file for your records.</p></div>
+      <div class="tcard"><h3>Backup and move</h3><p>Copy all results to another computer with one file.</p></div>
+    </div>
+    <p class="warn" style="color:var(--ink)"><b>Privacy:</b> KeyBridge never sends data anywhere. Results stay on the computer where they were typed.</p>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <span>KeyBridge &middot; made by Gabriel Mugisha, African Leadership University</span>
+  <span><a href="https://gabrielmugisha.tech">gabrielmugisha.tech</a> &middot; <a href="https://github.com/GabbyIT-pixel/keybridge">Source code (MIT licence)</a></span>
+</div></footer>
+<script>
+{
+  const ua = navigator.userAgent;
+  const os = /Android/i.test(ua) ? 'android'
+    : (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'ios'
+    : /CrOS/.test(ua) ? 'chromebook' : /Windows/.test(ua) ? 'windows' : /Macintosh|Mac OS X/.test(ua) ? 'mac' : /Linux/.test(ua) ? 'linux' : '';
+  // Show the Android app file section only once KeyBridge.apk is on the site.
+  fetch('KeyBridge.apk', { method: 'HEAD' }).then(r => {
+    if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) return;
+    document.getElementById('apk').hidden = false;
+    const a = document.createElement('a');
+    a.className = 'btn line'; a.href = '#apk'; a.textContent = 'Or get the APK file';
+    document.querySelector('.dev[data-os="android"]').appendChild(a);
+  }).catch(() => {});
+  const card = os && document.querySelector('.dev[data-os="' + os + '"]');
+  if (card) {
+    card.classList.add('mine');
+    card.parentNode.prepend(card);
+    const box = document.getElementById('yours');
+    const name = card.querySelector('h3').textContent;
+    const btn = card.querySelector('.btn').cloneNode(true);
+    btn.className = 'btn main';
+    const p = document.createElement('p');
+    p.textContent = 'Your device: ' + name;
+    const small = document.createElement('small');
+    small.textContent = 'This is the easiest way to get KeyBridge here. Other devices are listed below.';
+    p.appendChild(small);
+    box.append(p, btn);
+    box.hidden = false;
+  }
+}
+</script>
+</body>
+</html>
