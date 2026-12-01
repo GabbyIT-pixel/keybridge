@@ -270,7 +270,13 @@
   // Test length: the student chooses before starting (remembered for next time).
   const TEST_LENGTHS = [60, 120, 180, 300];
   const minLabel = v => (v / 60) + ' min';
-  const minWords = v => (v / 60) + ' minute' + (v > 60 ? 's' : '');
+  const fmtMin = m => String(Math.round(m * 100) / 100);
+  const minWords = v => v < 60 ? v + ' seconds' : fmtMin(v / 60) + ' minute' + (v === 60 ? '' : 's');
+  // Any length the student wants (no maximum). Minutes may have decimals, e.g. 1.5 or 0.5.
+  function parseMinutes(txt) {
+    const m = Number(String(txt).replace(',', '.'));
+    return isFinite(m) && m > 0 ? Math.max(1, Math.round(m * 60)) : 0;
+  }
 
   // Home: test is always available (FR 2.1)
   function viewHome(isNew) {
@@ -287,9 +293,11 @@
           <p>See your speed, accuracy and level. You can take it any time - no lessons needed first.</p>
           <fieldset class="lengths"><legend>How long do you want to type?</legend>
             ${TEST_LENGTHS.map(v => `<label class="len"><input type="radio" name="testLen" value="${v}" ${S.db.settings.testSeconds === v ? 'checked' : ''}><span>${minLabel(v)}</span></label>`).join('')}
+            <label class="len custom"><input type="radio" name="testLen" value="custom" ${TEST_LENGTHS.indexOf(S.db.settings.testSeconds) < 0 ? 'checked' : ''}><span>Custom: <input type="number" id="customMin" min="0.1" step="any" inputmode="decimal" aria-label="Test length in minutes" value="${TEST_LENGTHS.indexOf(S.db.settings.testSeconds) < 0 ? fmtMin(S.db.settings.testSeconds / 60) : ''}" placeholder="10"> min</span></label>
           </fieldset>
+          <p class="err" id="lenErr" role="alert"></p>
           ${last ? `<p class="stat"><b>${last.level}</b> &middot; ${Math.round(last.wpm)} WPM &middot; ${Math.round(last.accuracy)}% accuracy <span class="muted">(${fmtDate(last.date)})</span></p>` : ''}
-          <div class="row"><button class="primary" data-go="test" autofocus>${last ? 'Retake the test' : 'Take the test'}</button>${guideBtn('guide-03-placement-test', 'How the test works')}</div>
+          <div class="row"><button class="primary" data-go="starttest" autofocus>${last ? 'Retake the test' : 'Take the test'}</button>${guideBtn('guide-03-placement-test', 'How the test works')}</div>
         </div>
         <div class="card big">
           <h2>Lessons</h2>
@@ -347,7 +355,11 @@
     if (opts.seconds) $('#mTime').textContent = clock(opts.seconds);
   }
 
-  function clock(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function clock(s) {
+    s = Math.max(0, Math.ceil(s));
+    const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0');
+    return h ? h + ':' + String(m).padStart(2, '0') + ':' + ss : m + ':' + ss;
+  }
 
   function markPos() {
     const t = session.opts.text;
@@ -464,6 +476,7 @@
     stopSession();
     if (o.kind === 'test') {
       result.level = levelFor(s.wpm, s.acc);
+      result.testLength = o.seconds;
       // Weak keys from this test only, for the recommendation.
       const weak = Object.entries(result.keyStats).filter(([k, v]) => v.misses && k !== ' ').map(([k, v]) => ({ key: k, rate: v.misses / v.presses })).sort((a, b) => b.rate - a.rate);
       result.recommended = recommend(result.level, weak);
@@ -582,7 +595,7 @@
     const next = o.lessonId && LESSONS.find(l => l.order === LESSONS.find(x => x.id === o.lessonId).order + 1);
     render(`<main class="wrap narrow">${header(o.kind === 'test' ? 'Your test result' : 'Lesson complete', 'home')}
       <div class="card result">
-        ${r.level ? `<p class="muted">${minWords(Math.round((r.seconds || 60) / 60) * 60)} test</p><p class="level">${r.level}</p>` : `<p class="stars big" aria-label="${r.stars} stars">${'&#9733;'.repeat(r.stars)}${'&#9734;'.repeat(3 - r.stars)}</p>`}
+        ${r.level ? `<p class="muted">${minWords(r.testLength || r.seconds || 60)} test</p><p class="level">${r.level}</p>` : `<p class="stars big" aria-label="${r.stars} stars">${'&#9733;'.repeat(r.stars)}${'&#9734;'.repeat(3 - r.stars)}</p>`}
         <div class="nums"><div><b>${Math.round(r.wpm)}</b><span>WPM</span></div><div><b>${Math.round(r.accuracy)}%</b><span>accuracy</span></div><div><b>${r.errors}</b><span>errors</span></div></div>
         ${rec ? `<p>We recommend starting with <b>${esc(rec.title)}</b> (${esc(rec.unit)}). You can also choose any other lesson.</p>` : ''}
         ${!saved ? '<p class="err">Could not save this result on this computer.</p>' : ''}
@@ -682,14 +695,14 @@
     render(`<main class="wrap narrow">${header('Settings', 'home', 'guide-09-settings')}
       <form id="set" class="card">
         <label>Text size<select name="textSize">${['small', 'medium', 'large'].map(v => `<option ${st.textSize === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
-        <label>Default placement test length<select name="testSeconds">${TEST_LENGTHS.map(v => `<option value="${v}" ${st.testSeconds === v ? 'selected' : ''}>${minWords(v)}</option>`).join('')}</select></label>
+        <label>Default placement test length (minutes - any number)<input name="testMinutes" type="number" min="0.1" step="any" inputmode="decimal" required value="${fmtMin(st.testSeconds / 60)}"></label>
         <label class="check"><input type="checkbox" name="sound" ${st.sound ? 'checked' : ''}> Sound on mistakes</label>
         <button class="primary">Save settings</button>
       </form></main>`);
     $('#set').addEventListener('submit', e => {
       e.preventDefault();
       const f = e.target;
-      Object.assign(st, { textSize: f.textSize.value, testSeconds: Number(f.testSeconds.value), sound: f.sound.checked });
+      Object.assign(st, { textSize: f.textSize.value, testSeconds: parseMinutes(f.testMinutes.value) || st.testSeconds, sound: f.sound.checked });
       S.save(); setTextSize(); viewHome();
     });
   }
@@ -789,10 +802,33 @@
     profiles: () => viewProfiles(), logout: () => viewProfiles(), home: () => viewHome(), lessons: () => viewLessons(),
     progress: () => viewProgress(), weak: () => viewWeak(), profile: () => viewProfile(), settings: () => viewSettings(),
     teacher: () => viewTeacherGate(), help: () => viewHelp(), guides: () => viewGuides(),
+    starttest: () => {
+      // Custom length chosen but not valid: ask for a number instead of starting.
+      const custom = document.querySelector('input[name=testLen][value=custom]:checked');
+      if (custom) {
+        const sec = parseMinutes($('#customMin').value);
+        if (!sec) { $('#lenErr').textContent = 'Type how many minutes you want, for example 10.'; $('#customMin').focus(); return; }
+        S.db.settings.testSeconds = sec; S.save();
+      }
+      ROUTES.test();
+    },
     test: () => startTyping({ kind: 'test', title: 'Placement test - ' + minWords(S.db.settings.testSeconds), seconds: S.db.settings.testSeconds, text: window.KB_TEST_BANK[Math.floor(Math.random() * window.KB_TEST_BANK.length)] })
   };
   app.addEventListener('change', e => {
-    if (e.target.name === 'testLen') { S.db.settings.testSeconds = Number(e.target.value); S.save(); }
+    if (e.target.name === 'testLen' && e.target.value !== 'custom') { S.db.settings.testSeconds = Number(e.target.value); S.save(); const c = $('#customMin'); if (c) c.value = ''; }
+    if (e.target.name === 'testLen' && e.target.value === 'custom') { const c = $('#customMin'); if (c) c.focus(); }
+  });
+  app.addEventListener('focusin', e => {
+    // Clicking into the minutes box chooses Custom.
+    if (e.target.id === 'customMin') { const radio = document.querySelector('input[name=testLen][value=custom]'); if (radio) radio.checked = true; }
+  });
+  app.addEventListener('input', e => {
+    if (e.target.id !== 'customMin') return;
+    const radio = document.querySelector('input[name=testLen][value=custom]');
+    if (radio) radio.checked = true;
+    const sec = parseMinutes(e.target.value);
+    $('#lenErr').textContent = '';
+    if (sec) { S.db.settings.testSeconds = sec; S.save(); }
   });
   app.addEventListener('click', e => {
     const gd = e.target.closest('[data-guide]');

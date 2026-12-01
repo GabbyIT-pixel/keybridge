@@ -203,7 +203,11 @@ th { font-size: .85em; color: var(--muted); }
 .lengths { border: 0; padding: 0; margin: 4px 0 10px; display: flex; flex-wrap: wrap; gap: 8px; }
 .lengths legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .len { margin: 0; font-weight: 600; }
-.len input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.len > input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .len span { display: inline-grid; place-items: center; min-width: 74px; min-height: 44px; padding: 0 14px; border: 2px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; }
-.len input:checked + span { border-color: var(--brand); background: var(--brand); color: #fff; }
-.len input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.len > input:checked + span { border-color: var(--brand); background: var(--brand); color: #fff; }
+.len > input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.len.custom span { gap: 6px; display: inline-flex; align-items: center; }
+.len.custom input[type=number] { display: inline-block; width: 76px; margin: 0; padding: 4px 8px; min-height: 32px; text-align: center; font-weight: 700; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.len.custom input:checked + span input[type=number] { color: var(--ink); }
+#lenErr:empty { display: none; }
