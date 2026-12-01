@@ -209,6 +209,13 @@
     computer: ['Computer', 'In Chrome or Edge, click the install icon <b>&#8853;</b> at the right of the address bar, then <b>Install</b>.'],
     mac: ['Mac', 'In Safari, choose <b>File</b>, then <b>Add to Dock</b>. In Chrome, click the install icon <b>&#8853;</b> in the address bar.']
   };
+  // Shown when the browser offers no install button, which usually means KeyBridge is already installed.
+  const ALREADY = {
+    computer: 'Already installed? Chrome and Edge then show <b>Open in app</b> in the address bar instead of the install icon. Click it, or open KeyBridge from your desktop or Start menu.',
+    mac: 'Already installed? Click <b>Open in app</b> in the address bar, or open KeyBridge from your Dock or Applications.',
+    android: 'Already installed? Open KeyBridge from your home screen or app list.',
+    ios: 'Already on your home screen? Open KeyBridge from there.'
+  };
   // "Install KeyBridge" card: one tap where the browser allows it, otherwise the steps for this device.
   function installCard() {
     if (!WEB || STANDALONE || S.db.settings.hideInstall) return '';
@@ -220,7 +227,8 @@
         <h2>Install KeyBridge</h2>
         <p>Put KeyBridge on your ${DEVICE === 'computer' || DEVICE === 'mac' ? 'computer' : 'home screen'}. It opens in its own window and works without internet.</p>
         ${installEvt ? '<button class="primary" data-go="install">Install now</button>' : `<p class="ic-steps"><b>${mine[0]}:</b> ${mine[1]}</p>`}
-        ${apkUrl ? `<p class="ic-apk"><a class="btn-link" href="${apkUrl}" download>Download the Android app file (APK)</a> - share it phone to phone, no internet needed.</p>` : ''}
+        ${!installEvt ? `<p class="ic-already">${ALREADY[DEVICE]}</p>` : ''}
+        ${apkUrl && DEVICE === 'android' ? `<p class="ic-apk"><a class="btn-link" href="${apkUrl}" download>Download the Android app file (APK)</a> - share it phone to phone, no internet needed.</p>` : ''}
         <details><summary>Other devices</summary>${others.map(k => `<p><b>${STEPS[k][0]}:</b> ${STEPS[k][1]}</p>`).join('')}</details>
       </div>
       <button class="ghost small ic-close" data-go="hideinstall" aria-label="Hide this card">Not now</button>
@@ -234,7 +242,7 @@
     if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) { /* closed */ } installEvt = null; refreshInstall(); return; }
     const d = document.createElement('div');
     d.className = 'modal';
-    d.innerHTML = `<div class="card"><h2>Install KeyBridge</h2><p>${STEPS[DEVICE][1]}</p><p class="muted">KeyBridge then opens from your ${DEVICE === 'computer' || DEVICE === 'mac' ? 'apps' : 'home screen'} and works offline.</p><div class="row"><button class="primary" id="iOk">OK</button></div></div>`;
+    d.innerHTML = `<div class="card"><h2>Install KeyBridge</h2><p>${STEPS[DEVICE][1]}</p><p class="muted">KeyBridge then opens from your ${DEVICE === 'computer' || DEVICE === 'mac' ? 'apps' : 'home screen'} and works offline.</p><p class="ic-already">${ALREADY[DEVICE]}</p><div class="row"><button class="primary" id="iOk">OK</button></div></div>`;
     document.body.appendChild(d);
     d.querySelector('#iOk').onclick = () => d.remove();
     d.querySelector('#iOk').focus();
