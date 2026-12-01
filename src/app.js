@@ -186,6 +186,25 @@
     </main>`);
   }
 
+  // ---------------- Install as an app (website version only) ----------------
+  const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; refreshInstall(); });
+  window.addEventListener('appinstalled', () => { installEvt = null; refreshInstall(); });
+  const canInstall = () => location.protocol.startsWith('http') && !STANDALONE && (!!installEvt || IOS);
+  const installBtn = () => canInstall() ? '<button class="guide" data-go="install">Install app</button>' : '';
+  function refreshInstall() { document.querySelectorAll('.install-slot').forEach(el => { el.innerHTML = installBtn(); }); }
+  async function doInstall() {
+    if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) { /* closed */ } installEvt = null; refreshInstall(); return; }
+    const d = document.createElement('div');
+    d.className = 'modal';
+    d.innerHTML = `<div class="card"><h2>Install KeyBridge</h2><ol class="prose"><li>Tap the <b>Share</b> button in Safari (the square with an arrow).</li><li>Tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. KeyBridge appears on your home screen and works offline.</li></ol><div class="row"><button class="primary" id="iOk">OK</button></div></div>`;
+    document.body.appendChild(d);
+    d.querySelector('#iOk').onclick = () => d.remove();
+    d.querySelector('#iOk').focus();
+  }
+
   // ---------------- State ----------------
   let current = null; // open profile
   let session = null; // active typing session
@@ -226,7 +245,7 @@
         <label>4-digit PIN (optional)<input name="pin" inputmode="numeric" pattern="\\d{4}" maxlength="4" autocomplete="off" placeholder="Leave empty for no PIN"></label>
         <button type="submit" class="primary">Create profile</button>
       </form>
-      <p class="foot"><button class="ghost" data-go="teacher">Teacher mode</button> <button class="ghost" data-go="guides">Video guides</button> <button class="ghost" data-go="help">Help</button></p>
+      <p class="foot"><span class="install-slot">${installBtn()}</span> <button class="ghost" data-go="teacher">Teacher mode</button> <button class="ghost" data-go="guides">Video guides</button> <button class="ghost" data-go="help">Help</button></p>
     </main>`);
     $('#newProfile').addEventListener('submit', async e => {
       e.preventDefault();
@@ -313,6 +332,7 @@
         <button data-go="settings">Settings</button>
         <button data-go="guides">Video guides</button>
         <button data-go="help">Help</button>
+        <span class="install-slot">${installBtn()}</span>
       </nav>
     </main>`);
   }
@@ -338,15 +358,24 @@
       ${dots}
       <div class="meters"><span>Speed <b id="mWpm">0</b> WPM</span><span>Accuracy <b id="mAcc">100</b>%</span><span>Errors <b id="mErr">0</b></span>${opts.seconds ? '<span>Time <b id="mTime"></b></span>' : '<span>Progress <b id="mProg">0</b>%</span>'}</div>
       <div id="target" class="target" tabindex="0" aria-label="Text to type. Start typing."></div>
+      <input id="touchIn" class="touch-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" aria-label="Typing box">
+      ${TOUCH ? '<p class="muted center touch-tip">Tap the text if the keyboard does not appear.</p>' : ''}
       <p id="fingerHint" class="hint"></p>
       ${opts.steps && /^Learn /.test(opts.steps[opts.stepIndex].title) ? `<p class="howto">${esc(keyInfo(opts.steps[opts.stepIndex].key).how)}</p>` : ''}
       ${keyboardHtml()}
       ${handsSvg()}
-      <p class="muted center">Start typing to begin. Press Esc to stop.</p>
+      <p class="muted center">${TOUCH ? 'Start typing to begin. Tap Back to stop.' : 'Start typing to begin. Press Esc to stop.'}</p>
     </main>`);
     const target = $('#target');
     target.innerHTML = [...opts.text].map(spanFor).join('');
     target.focus();
+    // Phones and tablets: a hidden text box opens the on-screen keyboard and passes its letters on.
+    const tin = $('#touchIn');
+    tin.value = SENT; touchPrev = '';
+    tin.addEventListener('input', onTouchInput);
+    tin.addEventListener('compositionend', () => { tin.value = SENT; touchPrev = ''; });
+    target.addEventListener('click', () => { if (TOUCH) tin.focus(); });
+    if (TOUCH) tin.focus();
     session = {
       opts, pos: 0, correct: 0, presses: 0, errors: 0, started: 0, keyStats: {}, timer: null, erredHere: false
     };
@@ -389,6 +418,22 @@
     $('#mErr').textContent = session.errors;
     if (session.opts.seconds) $('#mTime').textContent = clock(session.opts.seconds - s.mins * 60);
     else $('#mProg').textContent = Math.round(session.pos / session.opts.text.length * 100);
+  }
+
+  // ---- Touch keyboards (Android, iPhone, iPad) ----
+  const TOUCH = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  const SENT = '\u200b';
+  let touchPrev = '';
+  const fakeKey = key => ({ key, preventDefault() {}, ctrlKey: false, metaKey: false, altKey: false });
+  function onTouchInput(e) {
+    const el = e.target, v = el.value, base = SENT + touchPrev;
+    if (v.length > base.length && v.startsWith(base)) {
+      for (const ch of v.slice(base.length)) onKey(fakeKey(ch));
+    } else if (v.length < base.length && base.startsWith(v)) {
+      for (let i = 0; i < base.length - v.length; i++) onKey(fakeKey('Backspace'));
+    }
+    if (e.isComposing && v.startsWith(SENT)) touchPrev = v.slice(1);
+    else if (el.value !== SENT) { el.value = SENT; touchPrev = ''; }
   }
 
   function onKey(e) {
@@ -793,6 +838,7 @@
         <h2>Speed (WPM)</h2><p>Words per minute = correct characters divided by 5, divided by minutes.</p>
         <h2>Accuracy</h2><p>The share of your key presses that were correct. Aim for 95% or more before trying to go faster.</p>
         <h2>Levels</h2><p>Beginner: under 15 WPM. Developing: 15 to 29. Intermediate: 30 to 44. Advanced: 45 or more. If accuracy is under 90%, the level drops by one.</p>
+        <h2>Using a phone or tablet</h2><p>KeyBridge works on Android phones and tablets, iPhones and iPads too. Tap the text while typing to open the keyboard. To keep it on your home screen: on Android, use <b>Install app</b> (or the browser menu, then <b>Install app</b>); on iPhone or iPad, tap <b>Share</b>, then <b>Add to Home Screen</b>. A real keyboard is still the best way to learn touch typing.</p>
         <h2>Is anything paid or locked?</h2><p>No. Every lesson and the test are free and open. KeyBridge never needs the internet and never sends your data anywhere.</p>
       </div></main>`);
   }
@@ -801,7 +847,7 @@
   const ROUTES = {
     profiles: () => viewProfiles(), logout: () => viewProfiles(), home: () => viewHome(), lessons: () => viewLessons(),
     progress: () => viewProgress(), weak: () => viewWeak(), profile: () => viewProfile(), settings: () => viewSettings(),
-    teacher: () => viewTeacherGate(), help: () => viewHelp(), guides: () => viewGuides(),
+    teacher: () => viewTeacherGate(), help: () => viewHelp(), guides: () => viewGuides(), install: () => doInstall(),
     starttest: () => {
       // Custom length chosen but not valid: ask for a number instead of starting.
       const custom = document.querySelector('input[name=testLen][value=custom]:checked');
