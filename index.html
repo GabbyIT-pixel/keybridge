@@ -85,6 +85,8 @@ h2{font-size:clamp(30px,3.6vw,44px)}
 .apk-cols ol{padding-left:20px;margin:0 0 10px}
 .apk-cols p{margin:0;font-size:15.5px}
 @media(max-width:760px){.apk-cols{grid-template-columns:1fr}}
+.alt-dl{margin:4px 0 0;font-size:14.5px;color:var(--muted)}
+.alt-dl a{color:var(--brand);font-weight:600}
 .offline-note{margin:22px 0 0;background:#fff;border:1px dashed var(--brand);border-radius:14px;padding:16px 20px}
 .offline-note a{color:var(--brand);font-weight:600}
 .ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
@@ -158,8 +160,9 @@ footer a{color:#fff}
       </article>
       <article class="dev" data-os="windows" style="--c:var(--c2)">
         <h3>Windows</h3>
-        <ol><li>Download and unzip.</li><li>Double-click <b>KeyBridge.exe</b>.</li><li>If Windows warns you: <b>More info</b>, then <b>Run anyway</b>.</li></ol>
-        <a class="btn dark" href="https://github.com/GabbyIT-pixel/keybridge/releases/latest/download/KeyBridge-Windows.zip">Download for Windows <small>160 MB</small></a>
+        <ol><li>Click <b>Open and install</b> (use Edge or Chrome).</li><li>Click <b>Install app</b> in KeyBridge, or the install icon <b>&#8853;</b> in the address bar.</li><li>KeyBridge appears on your desktop and Start menu. It takes seconds and works offline.</li></ol>
+        <a class="btn dark" href="app/">Open and install</a>
+        <p class="alt-dl">No internet on that PC? <a href="https://github.com/GabbyIT-pixel/keybridge/releases/latest/download/KeyBridge-AnyComputer.zip">Offline zip, 43 MB</a> (videos included) or the <a href="https://github.com/GabbyIT-pixel/keybridge/releases/latest/download/KeyBridge-Windows.zip">full Windows app, 160 MB</a>.</p>
       </article>
       <article class="dev" data-os="mac" style="--c:var(--c1)">
         <h3>Mac</h3>
