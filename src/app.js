@@ -357,7 +357,7 @@
       <section class="hero">
         <div class="card big">
           <h2>Placement test</h2>
-          <p>See your speed, accuracy and level. You can take it any time - no lessons needed first.</p>
+          <p>See your speed, accuracy and level. Take it any time and as many times as you like - no lessons needed first.</p>
           <fieldset class="lengths"><legend>How long do you want to type?</legend>
             ${TEST_LENGTHS.map(v => `<label class="len"><input type="radio" name="testLen" value="${v}" ${S.db.settings.testSeconds === v ? 'checked' : ''}><span>${minLabel(v)}</span></label>`).join('')}
             <label class="len custom"><input type="radio" name="testLen" value="custom" ${TEST_LENGTHS.indexOf(S.db.settings.testSeconds) < 0 ? 'checked' : ''}><span>Custom: <input type="number" id="customMin" min="0.1" step="any" inputmode="decimal" aria-label="Test length in minutes" value="${TEST_LENGTHS.indexOf(S.db.settings.testSeconds) < 0 ? fmtMin(S.db.settings.testSeconds / 60) : ''}" placeholder="10"> min</span></label>
@@ -693,7 +693,9 @@
         <div class="nums"><div><b>${Math.round(r.wpm)}</b><span>WPM</span></div><div><b>${Math.round(r.accuracy)}%</b><span>accuracy</span></div><div><b>${r.errors}</b><span>errors</span></div></div>
         ${rec ? `<p>We recommend starting with <b>${esc(rec.title)}</b> (${esc(rec.unit)}). You can also choose any other lesson.</p>` : ''}
         ${!saved ? '<p class="err">Could not save this result on this computer.</p>' : ''}
+        ${o.kind === 'test' ? '<p class="muted">You can take the test again as many times as you like.</p>' : ''}
         <div class="row">
+          ${o.kind === 'test' ? '<button data-go="starttest">Take the test again</button>' : ''}
           ${rec ? `<button class="primary" data-lesson="${rec.id}" autofocus>Start ${esc(rec.title)}</button>` : ''}
           ${o.kind === 'lesson' ? `<button class="primary" data-lesson="${o.lessonId}" autofocus>Try again</button>` : ''}
           ${next ? `<button data-lesson="${next.id}">Next: ${esc(next.title)}</button>` : ''}
