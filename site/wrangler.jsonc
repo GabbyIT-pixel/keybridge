@@ -3,6 +3,7 @@
 {
   "name": "keybridge",
   "compatibility_date": "2026-12-01",
+  "previews": {},
   "build": { "command": "if [ -f scripts/build-site.sh ]; then sh scripts/build-site.sh; else sh ../scripts/build-site.sh; fi" },
   "assets": {
     "directory": "../_site",

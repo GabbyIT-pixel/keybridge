@@ -2,6 +2,7 @@
 {
   "name": "keybridge",
   "compatibility_date": "2026-12-01",
+  "previews": {},
   "build": { "command": "sh scripts/build-site.sh" },
   "assets": {
     "directory": "./_site",
