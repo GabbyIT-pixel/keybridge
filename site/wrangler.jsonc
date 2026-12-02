@@ -1,9 +1,11 @@
-// Cloudflare settings: serve this folder (the built website) as static files.
+// Cloudflare settings (used when Cloudflare's build path is the "site" folder):
+// build the whole website (home page + /app/), then serve it as static files.
 {
   "name": "keybridge",
   "compatibility_date": "2026-12-01",
+  "build": { "command": "if [ -f scripts/build-site.sh ]; then sh scripts/build-site.sh; else sh ../scripts/build-site.sh; fi" },
   "assets": {
-    "directory": "./",
+    "directory": "../_site",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none"
   }
