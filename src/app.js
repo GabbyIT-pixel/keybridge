@@ -123,7 +123,7 @@
     const rows = ROWS.map(([keys], r) => {
       const pre = ['', '<span class="k wide f-lp" data-k="tab">Tab</span>', '<span class="k wider" data-k="caps">Caps</span>', '<span class="k widest" data-k="shiftL">Shift</span>'][r];
       const post = ['<span class="k wide f-rp" data-k="back">Back</span>', '<span class="k f-rp" data-k="\\">\\</span>', '<span class="k wider f-rp" data-k="enter">Enter</span>', '<span class="k widest" data-k="shiftR">Shift</span>'][r];
-      return '<div class="kr">' + pre + [...keys].map(k => `<span class="k f-${FINGER[k]}" data-k="${esc(k)}">${esc(k === ';' ? ';' : k.toUpperCase())}</span>`).join('') + post + '</div>';
+      return '<div class="kr">' + pre + [...keys].map(k => `<span class="k f-${FINGER[k]}${/[a-z]/.test(k) ? ' letter' : ''}" data-k="${esc(k)}">${esc(k)}</span>`).join('') + post + '</div>';
     }).join('');
     return `<div class="kb" aria-hidden="true">${rows}<div class="kr"><span class="k space f-th" data-k=" ">Space</span></div></div>`;
   }
@@ -131,7 +131,7 @@
   function highlightKey(ch) {
     document.querySelectorAll('.kb .k.next').forEach(el => el.classList.remove('next'));
     const hint = $('#fingerHint');
-    if (ch == null) { if (hint) hint.innerHTML = ''; lightFingers(document, []); return; }
+    if (ch == null) { if (hint) hint.innerHTML = ''; lightFingers(document, []); document.querySelectorAll('.kb').forEach(kb => kb.classList.remove('upper')); return; }
     const info = keyInfo(ch);
     const el = document.querySelector(`.kb .k[data-k="${CSS.escape(info.key)}"]`);
     if (el) el.classList.add('next');
@@ -140,8 +140,13 @@
       if (sh) sh.classList.add('next');
     }
     lightFingers(document, info.shiftFinger ? [info.finger, info.shiftFinger] : [info.finger]);
+    // Letters on the on-screen keyboard show small or capital, matching the letter to type next.
+    const isLetter = /^[a-z]$/i.test(ch), isCap = isLetter && ch !== ch.toLowerCase();
+    document.querySelectorAll('.kb').forEach(kb => kb.classList.toggle('upper', isCap));
     if (hint) {
-      hint.innerHTML = `<span class="cap sm">${esc(capName(info.key === ' ' ? ' ' : ch))}</span> ${esc(fingerTitle(info.finger))}` +
+      const label = isLetter ? ch : capName(info.key === ' ' ? ' ' : ch);
+      const which = isLetter ? (isCap ? `capital ${ch} - ` : `small ${ch} - `) : '';
+      hint.innerHTML = `<span class="cap sm">${esc(label)}</span> ${esc(which)}${esc(fingerTitle(info.finger))}` +
         (info.shift ? ` + ${info.left ? 'right' : 'left'} little finger on Shift` : '') +
         (info.key !== info.home && info.key !== ' ' ? ` <span class="muted">- reach from ${esc(capName(info.home))}</span>` : '');
     }

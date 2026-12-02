@@ -90,6 +90,7 @@ input[type=checkbox] { width: auto; margin: 0; }
 .hint { text-align: center; min-height: 1.5em; margin: 10px 0; font-weight: 600; }
 
 .kb { max-width: 820px; margin: 0 auto 10px; display: grid; gap: 6px; user-select: none; }
+.kb.upper .k.letter { text-transform: uppercase; }
 .kr { display: flex; gap: 6px; justify-content: center; }
 .k { flex: 0 0 auto; min-width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 7px; background: #fbfbfb; font-size: .9em; transition: transform .08s; }
 .k.wide { min-width: 70px; } .k.wider { min-width: 84px; } .k.widest { min-width: 104px; }

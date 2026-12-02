@@ -1,7 +1,7 @@
 // KeyBridge offline support for the web version (keybridge.gabrielmugisha.tech/app/).
 // The app itself is cached on the first visit, so lessons and tests work with no internet afterwards.
 // Videos stream from the site and are not stored, to save space; the desktop and zip versions include them.
-const CACHE = 'keybridge-v7';
+const CACHE = 'keybridge-v8';
 const SHELL = ['./', './index.html', './styles.css', './lessons.js', './guides.js', './store.js', './app.js',
   './logo.png', './favicon.png', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './manifest.webmanifest'];
 
